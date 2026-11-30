@@ -16,8 +16,9 @@ so opening it pulls the latest images; the published deck also has them saved in
 
 The Seas slides link straight to NCEP MAG GFS-Wave (Gulf of America) images from the 06Z run at
 forecast hours 012, 036, 060, 084 and 108, which are 18Z (1 PM EST) on today … today+4. Those
-addresses never change, so the Seas slides work even without this site; the strip above each map is
-the image's own header line (run and valid time). The 06Z run posts about 5 AM ET.
+addresses never change, so the Seas slides work even without this site. Each map is cropped to
+92.5W-78W, 22N-30.7N (New Orleans to Port Canaveral); the color scale beside it and the strip above
+it (model run and valid time) are crops of the same linked image. The 06Z run posts about 5 AM ET.
 
 The other slides also link straight to their sources (NHC outlooks, NWS radar, SSEC winds aloft,
 WPC surface analysis and QPF, SERFC 48-h QPF).
