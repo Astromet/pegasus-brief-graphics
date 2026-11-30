@@ -68,3 +68,25 @@ def now_label(draw, x, y_bottom, text="NOW", color=(224, 0, 0), size=22, pad=6, 
 
 def save_png(img, path):
     img.save(path, optimize=True)
+
+
+def unavailable(kind, day, why="", size=(1512, 1000), center=(0.5, 0.5)):
+    """Plain card used when a day's map can't be made (never show another day's map).
+    `center` is where the text block sits, as fractions of the card (for cropped pictures)."""
+    from PIL import Image, ImageDraw
+    W, H = size
+    im = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(im)
+    d.rectangle([4, 4, W - 5, H - 5], outline=(150, 150, 150), width=3)
+    lines = [(f"{kind}", 44, True), (f"{day:%A %d %B %Y}", 40, False), ("Not available this update", 36, False)]
+    if why:
+        lines.append((why[:90], 22, False))
+    y = int(H * center[1]) - 120
+    for text, fs, bold in lines:
+        f = font(fs, bold)
+        w = d.textlength(text, font=f)
+        d.text((W * center[0] - w / 2, y), text, fill=(60, 60, 60), font=f)
+        y += fs + 30
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue()

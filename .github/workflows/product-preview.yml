@@ -2,7 +2,7 @@ name: Product preview
 on:
   workflow_dispatch:
     inputs:
-      target: {description: "module:function, e.g. waves:build or gfs_maps:build", required: true}
+      target: {description: "module:function, e.g. gfs_maps:build", required: true}
 permissions:
   contents: write
 jobs:

@@ -43,7 +43,7 @@ def find_run(valids):
 
 
 def build(out):
-    from .waves import unavailable
+    from .common import unavailable
     today = now_local().date()
     days = [today + dt.timedelta(days=i) for i in range(N_DAYS)]
     valids = [dt.datetime(d.year, d.month, d.day, 18, tzinfo=dt.timezone.utc) for d in days]
