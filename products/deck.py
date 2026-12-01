@@ -109,6 +109,39 @@ def _drop_past_rows(xml, today):
     return xml, removed
 
 
+# PowerPoint keeps the text last saved in a date field, and does not refresh fields placed on
+# layouts and masters (the title-slide date, the footer date/time). Write the build time into them.
+DATE_FMT = {
+    "datetime": "%-m/%-d/%Y", "datetime1": "%-m/%-d/%Y", "datetime2": "%A, %B %-d, %Y",
+    "datetime3": "%-d %B %Y", "datetime4": "%B %-d, %Y", "datetime5": "%-d-%b-%y",
+    "datetime6": "%B %y", "datetime7": "%b-%y", "datetime8": "%-m/%-d/%Y %-I:%M %p",
+    "datetime9": "%-m/%-d/%Y %-I:%M:%S %p", "datetime10": "%H:%M", "datetime11": "%H:%M:%S",
+    "datetime12": "%-I:%M %p", "datetime13": "%-I:%M:%S %p",
+}
+FLD_RE = re.compile(r'(<a:fld [^>]*type="(datetime\d*)"[^>]*>.*?<a:t>)([^<]*)(</a:t>)', re.S)
+
+
+def _refresh_dates(files, now):
+    n = 0
+    for name in list(files):
+        if not (name.startswith(("ppt/slides/slide", "ppt/slideLayouts/slideLayout", "ppt/slideMasters/slideMaster"))
+                and name.endswith(".xml")):
+            continue
+        xml = files[name].decode("utf-8")
+        if 'type="datetime' not in xml:
+            continue
+
+        def sub(m):
+            nonlocal n
+            fmt = DATE_FMT.get(m.group(2))
+            if not fmt:
+                return m.group(0)
+            n += 1
+            return m.group(1) + now.strftime(fmt) + m.group(4)
+        files[name] = FLD_RE.sub(sub, xml).encode("utf-8")
+    return n
+
+
 def _retitle(files, order, days):
     gi = si = 0
     for name in order:
@@ -134,6 +167,7 @@ def build(out):
     files = {n: src.read(n) for n in src.namelist()}
     order = _slide_order(files)
     n_gfs, n_seas = _retitle(files, order, days)
+    n_dates = _refresh_dates(files, now_local())
     dropped = 0
     for name in order:  # route table: drop days already past
         xml = files[name].decode("utf-8")
@@ -214,7 +248,7 @@ def build(out):
             z.writestr(n, files[n], compress_type=zipfile.ZIP_STORED if n.endswith((".gif", ".png", ".jpg", ".jpeg"))
                        else zipfile.ZIP_DEFLATED)
     tmp.replace(out / OUT_NAME)
-    note = f"{ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas; {dropped} past day(s) dropped from route table"
+    note = f"{ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas; {n_dates} date fields set; {dropped} past day(s) dropped from route table"
     if failed:
         note += f"; kept previous image for: {', '.join(failed[:8])}"
     return note
