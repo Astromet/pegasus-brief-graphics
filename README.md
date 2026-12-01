@@ -11,7 +11,7 @@ so opening it pulls the latest images; the published deck also has them saved in
 
 | File | Slide | What it is |
 |---|---|---|
-| `gfs_map_d1.png` … `gfs_map_d5.png` | Forecast Charts (5 days) | GFS surface map (6-h precip, cloud, MSLP, 10-m wind, 1000-500 mb thickness) valid 18Z today … today+4 |
+| `gfs_map_d1.png` … `gfs_map_d5.png` | Forecast Charts (5 days) | GFS surface map (6-h precip, cloud, MSLP, 10-m wind barbs every 0.5°, 1000-500 mb thickness), 98W-70W and 20N-35N, valid 18Z today … today+4 |
 | `Pegasus_Barge_Brief.pptx` | | the deck, with dated titles and every current image embedded |
 
 The Seas slides link straight to NCEP MAG GFS-Wave (Gulf of America) images from the 06Z run at
@@ -25,6 +25,9 @@ WPC surface analysis and QPF, SERFC 48-h QPF).
 
 Each GFS map shows its valid date and model run. If a day's map can't be drawn, that slide shows a
 "not available" card rather than another day's map.
+
+Slide 4 (NHC Tropical Outlooks) is hidden by default: right-click it in PowerPoint and choose
+**Hide Slide** again to show it during hurricane season.
 
 ## Each trip
 

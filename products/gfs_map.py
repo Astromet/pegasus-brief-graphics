@@ -3,9 +3,9 @@ tan land, light blue-gray ocean, 6-h precipitation (green -> dark green -> yello
 gray MSLP isobars, black 10-m wind barbs, dotted lat/lon grid with inline labels, and the
 1000-500 mb thickness (570 solid red, 540 solid blue, others red dashed).
 
-The image keeps the exact size and Mercator geometry of the NCEP MAG 'west-atl' maps the
-slides used before (1280 x 1024, mapping in gfs_thick), so the slides' crop, KSC marker and
-layout stay the same. It is rendered at SCALE x that size for sharpness."""
+Pegasus frame: 98W-70W, 19.8N-35N in an undistorted Mercator view, the whole image shown on
+the slide (no crop). The product line sits in a white band along the bottom. Rendered at
+SCALE x the base size for sharpness."""
 import datetime as dt
 import io
 import tempfile
@@ -16,17 +16,29 @@ from .common import get
 from .gfs_thick import LEVELS, thickness
 
 SCALE = 2
-W, H = 1280, 1024
-BAND_BOT = 647  # bottom edge of the slide's crop of this image (MAG px)
-# Map geometry in image px (1280 x 1024 frame): x = AX*lon + BX, y = BY - AY*mercator_deg(lat).
-# KSC sits at the center of the area the slide shows (x 131-1120, y 0-613); the west edge
-# (x 131) is 98.0W, just past the Texas Gulf coast. AY > AX pre-stretches the image vertically
-# so the slide (which squeezes this crop to 8.90 x 4.96 M EMU) shows the map undistorted.
-KSC_X, KSC_Y = 625.5, 306.5
-AX = 28.5014
-BX = 2924.141
-AY = 33.4603
-BY = 1304.826
+LON0, LON1, LAT0, LAT1 = -98.0, -70.0, 19.8, 35.0
+BAND = 34          # px: white band for the product line along the bottom
+BARB_STEP = 2      # grid points between wind barbs on the 0.25-degree grid (2 = every 0.5 degree)
+
+
+def _m(lat):
+    """Mercator y in degrees."""
+    return np.degrees(np.log(np.tan(np.pi / 4 + np.radians(lat) / 2)))
+
+
+W = 1280
+H = int(round(W * (_m(LAT1) - _m(LAT0)) / (LON1 - LON0)))   # undistorted: 787
+
+
+def _px(lon, lat):
+    """Image pixel coordinates (W x H frame) of lon/lat."""
+    return (np.asarray(lon) - LON0) / (LON1 - LON0) * W, (_m(LAT1) - _m(np.asarray(lat))) / (_m(LAT1) - _m(LAT0)) * H
+
+
+def _lonlat(x, y):
+    return LON0 + x / W * (LON1 - LON0), _inv_merc(_m(LAT1) - y / H * (_m(LAT1) - _m(LAT0)))
+
+
 NOMADS = ("https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?"
           "file=gfs.t{cc:02d}z.pgrb2.0p25.f{fff:03d}"
           "&lev_mean_sea_level=on&lev_10_m_above_ground=on&lev_surface=on&lev_entire_atmosphere=on"
@@ -104,17 +116,13 @@ def render(init, fff):
 
     mslp, u, v, pcp, cloud, lats, lons = _fields(init, fff)
     lat_t, lon_t, th = thickness(init, fff)
-    from .gfs_thick import _merc  # noqa: F401
-
-    # extent from the MAG pixel mapping (full image, Mercator)
-    lon0, lon1 = (0 - BX) / AX, (W - BX) / AX
-    lat1, lat0 = _inv_merc((BY - 0) / AY), _inv_merc((BY - H) / AY)
+    lon0, lon1, lat0, lat1 = LON0, LON1, LAT0, LAT1
     proj = ccrs.Mercator()
     pc = ccrs.PlateCarree()
     fig = plt.figure(figsize=(W / 100, H / 100), dpi=100 * SCALE)
     ax = fig.add_axes([0, 0, 1, 1], projection=proj)
     ax.set_extent([lon0, lon1, lat0, lat1], crs=pc)
-    ax.set_aspect("auto")  # fill the frame (vertical pre-stretch, see AY)
+    ax.set_aspect("auto")  # frame is sized to the undistorted Mercator aspect
     ax.set_facecolor(OCEAN)
     ax.add_feature(cfeature.LAND.with_scale("50m"), facecolor=LAND, edgecolor="none", zorder=0)
     ax.add_feature(cfeature.LAKES.with_scale("50m"), facecolor=OCEAN, edgecolor=LINE, linewidth=0.4, zorder=0.5)
@@ -147,10 +155,10 @@ def render(init, fff):
 
     _highs_lows(ax, pc, lons, lats, mslp, pe)
 
-    # 10-m wind barbs (kt) every 0.75 degree
-    s = 3
-    ax.barbs(lons[::s, ::s], lats[::s, ::s], u[::s, ::s], v[::s, ::s], transform=pc, length=4.3,
-             linewidth=0.75, color="black", zorder=4, sizes=dict(emptybarb=0))
+    # 10-m wind barbs (kt) every 0.5 degree
+    s = BARB_STEP
+    ax.barbs(lons[::s, ::s], lats[::s, ::s], u[::s, ::s], v[::s, ::s], transform=pc, length=4.0,
+             linewidth=0.7, color="black", zorder=4, sizes=dict(emptybarb=0))
 
     # 1000-500 mb thickness: 570 solid red, 540 solid blue, others red dashed (as before)
     styles = []
@@ -167,10 +175,10 @@ def render(init, fff):
     # thickness labels: reuse the in-view labeler (works in display pixels of a 1280x1024 frame)
     _label_thickness(ax, pc, lon_t, lat_t, th, styles, pe)
 
-    # product line in a band along the bottom of the area the slide shows (MAG px 613-647)
+    # product line in a white band along the bottom of the image
     valid = init + dt.timedelta(hours=fff)
-    ax.add_patch(plt.Rectangle((0, 1 - BAND_BOT / H), 1, 34 / H, transform=ax.transAxes, color="white", zorder=8))
-    ax.text(0.5, 1 - (BAND_BOT - 17) / H, f"GFS {init:%m/%d/%y %H}UTC  {fff:03d}HR FCST  VALID {valid:%a %m/%d/%y %H}UTC   "
+    ax.add_patch(plt.Rectangle((0, 0), 1, BAND / H, transform=ax.transAxes, color="white", zorder=8))
+    ax.text(0.5, BAND / 2 / H, f"GFS {init:%m/%d/%y %H}UTC  {fff:03d}HR FCST  VALID {valid:%a %m/%d/%y %H}UTC   "
             "6-HR PRECIP (IN), CLOUD COVER, MSLP (MB), 10-M WIND (KT), 1000-500 MB THICKNESS (DAM)",
             transform=ax.transAxes, ha="center", va="center", fontsize=7.5, zorder=9)
     buf = io.BytesIO()
@@ -184,16 +192,15 @@ def render(init, fff):
 
 
 def _label_thickness(ax, pc, lons, lats, th, styles, pe, spacing=480, margin=28):
-    """Thickness value labels along the lines, inside the slide's visible window.
-    Positions are worked out in MAG pixel space (same Mercator mapping as the map)."""
+    """Thickness value labels along the lines, inside the map.
+    Positions are worked out in image pixel space (same Mercator mapping as the map)."""
     import matplotlib.pyplot as plt
-    from .gfs_thick import _merc
-    X, Y = AX * lons + BX, BY - AY * _merc(lats)
+    X, Y = _px(lons, lats)
     f2 = plt.figure()
     cs = f2.add_subplot().contour(X, Y, th, levels=LEVELS)
     allsegs = cs.allsegs
     plt.close(f2)
-    x0, x1, y0, y1 = 131 + margin, 1120 - margin, 0 + margin, BAND_BOT - 34 - margin  # visible map
+    x0, x1, y0, y1 = margin, W - margin, margin, H - BAND - margin  # visible map
     placed = []
     for lev, segs, (color, _, _) in zip(LEVELS, allsegs, styles):
         for seg in segs:
@@ -216,8 +223,7 @@ def _label_thickness(ax, pc, lons, lats, th, styles, pe, spacing=480, margin=28)
                     if any(abs(Xp - qx) < 60 and abs(Yp - qy) < 20 for qx, qy in placed):
                         continue
                     placed.append((Xp, Yp))
-                    lon = (Xp - BX) / AX
-                    lat = _inv_merc((BY - Yp) / AY)
+                    lon, lat = _lonlat(Xp, Yp)
                     ax.text(lon, lat, f"{lev:.0f}", color=color, fontsize=7.5, ha="center", va="center",
                             zorder=6, transform=pc,
                             path_effects=[pe.withStroke(linewidth=2.2, foreground="white")])
@@ -225,14 +231,13 @@ def _label_thickness(ax, pc, lons, lats, th, styles, pe, spacing=480, margin=28)
 
 def _highs_lows(ax, pc, lons, lats, mslp, pe, win=29, min_depth=1.5):
     """Stamp a blue H / red L (with central pressure) at MSLP highs and lows that sit in
-    the slide's visible window. A center must be the extreme within ~7 deg and stand out
+    the map. A center must be the extreme within ~7 deg and stand out
     from its surroundings by at least `min_depth` mb."""
     from scipy import ndimage
-    from .gfs_thick import _merc
     sm = ndimage.gaussian_filter(mslp, 2.0)
     mean = ndimage.uniform_filter(sm, win)
-    X, Y = AX * lons + BX, BY - AY * _merc(lats)
-    vis = (X > 131 + 25) & (X < 1120 - 25) & (Y > 0 + 25) & (Y < BAND_BOT - 34 - 15)
+    X, Y = _px(lons, lats)
+    vis = (X > 25) & (X < W - 25) & (Y > 25) & (Y < H - BAND - 15)
     halo = [pe.withStroke(linewidth=3, foreground="white")]
     for kind, ext, color in (("H", ndimage.maximum_filter, "#0033cc"), ("L", ndimage.minimum_filter, "#d40000")):
         peak = (sm == ext(sm, size=win, mode="nearest")) & vis

@@ -11,13 +11,12 @@ import time
 import requests
 
 from .common import UA, now_local
-from .gfs_map import render
+from .gfs_map import H, W, render
 
 N_DAYS = 5
 IDX = ("https://nomads.ncep.noaa.gov/pub/data/nccf/com/gfs/prod/gfs.{ymd}/{cc:02d}/atmos/"
        "gfs.t{cc:02d}z.pgrb2.0p25.f{fff:03d}.idx")
-# the slides crop the map (l 10.2%, r 12.5%, b 36.8%): center of the part that shows
-CROP_CENTER = (0.489, 0.316)
+# the slides show the whole map image (see gfs_map.W/H)
 
 
 def _posted(url):
@@ -68,8 +67,8 @@ def build(out):
             made += 1
         elif meta.get(key, {}).get("valid") != f"{day:%Y-%m-%d}" or not (out / f"{key}.png").exists():
             why = errors[-1] if errors else "GFS run not found on NOMADS"
-            (out / f"{key}.png").write_bytes(unavailable("GFS Surface Map", day, why, size=(2560, 2048),
-                                                         center=CROP_CENTER))
+            (out / f"{key}.png").write_bytes(unavailable("GFS Surface Map", day, why, size=(W * 2, H * 2),
+                                                         center=(0.5, 0.42)))
             meta[key] = {"valid": f"{day:%Y-%m-%d}", "run": None}
             missing.append(key)
     (out / "gfs_maps.json").write_text(json.dumps(meta, indent=1))
