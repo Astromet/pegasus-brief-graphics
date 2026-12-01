@@ -61,6 +61,54 @@ GFS_TITLE = re.compile(r"(<a:t>Forecast Charts: )[A-Za-z]{3} Afternoon, \d{1,2} 
 SEAS_TITLE = re.compile(r"(<a:t>)[A-Za-z]+, \d{1,2} [A-Za-z]+( Seas</a:t>)")
 
 
+DAY_CELL = re.compile(r"\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b")
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def _row_date(text, today):
+    """Date written in a table row's first cell ("Tue 1 Dec"), in the year nearest today."""
+    m = DAY_CELL.search(text)
+    if not m:
+        return None
+    day, mon = int(m.group(1)), MONTHS.index(m.group(2)) + 1
+    best = None
+    for y in (today.year - 1, today.year, today.year + 1):
+        try:
+            d = dt.date(y, mon, day)
+        except ValueError:
+            continue
+        if best is None or abs((d - today).days) < abs((best - today).days):
+            best = d
+    return best
+
+
+def _drop_past_rows(xml, today):
+    """In a route-forecast table (first header cell "Day"), remove rows for days before today.
+    Returns (xml, rows removed)."""
+    removed = 0
+    for tbl in re.findall(r"<a:tbl>.*?</a:tbl>", xml, re.S):
+        rows = re.findall(r"<a:tr\b.*?</a:tr>", tbl, re.S)
+        if not rows or "".join(re.findall(r"<a:t>([^<]*)</a:t>", rows[0])).strip().lower()[:3] != "day":
+            continue
+        new = tbl
+        gone_h = 0
+        for row in rows[1:]:
+            cells = re.findall(r"<a:tc\b.*?</a:tc>", row, re.S)
+            first = " ".join(re.findall(r"<a:t>([^<]*)</a:t>", cells[0])) if cells else ""
+            d = _row_date(first, today)
+            if d is not None and d < today and removed < len(rows) - 2:
+                new = new.replace(row, "", 1)
+                gone_h += int(re.search(r'<a:tr h="(\d+)"', row).group(1))
+                removed += 1
+        if new != tbl:
+            xml = xml.replace(tbl, new)
+            # shrink the table's frame by the removed rows' height
+            fr = re.search(r'(<p:graphicFrame>.*?<a:ext cx="\d+" cy=")(\d+)(".*?)' + re.escape(new[:40]), xml, re.S)
+            if fr:
+                xml = xml[:fr.start(2)] + str(max(0, int(fr.group(2)) - gone_h)) + xml[fr.end(2):]
+    return xml, removed
+
+
 def _retitle(files, order, days):
     gi = si = 0
     for name in order:
@@ -86,6 +134,14 @@ def build(out):
     files = {n: src.read(n) for n in src.namelist()}
     order = _slide_order(files)
     n_gfs, n_seas = _retitle(files, order, days)
+    dropped = 0
+    for name in order:  # route table: drop days already past
+        xml = files[name].decode("utf-8")
+        if "<a:tbl>" in xml:
+            new, k = _drop_past_rows(xml, today)
+            if k:
+                files[name] = new.encode("utf-8")
+                dropped += k
 
     cache, failed, ok = {}, [], 0
 
@@ -158,7 +214,7 @@ def build(out):
             z.writestr(n, files[n], compress_type=zipfile.ZIP_STORED if n.endswith((".gif", ".png", ".jpg", ".jpeg"))
                        else zipfile.ZIP_DEFLATED)
     tmp.replace(out / OUT_NAME)
-    note = f"{ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas"
+    note = f"{ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas; {dropped} past day(s) dropped from route table"
     if failed:
         note += f"; kept previous image for: {', '.join(failed[:8])}"
     return note

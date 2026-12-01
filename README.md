@@ -32,6 +32,8 @@ Slide 4 (NHC Tropical Outlooks) is hidden by default: right-click it in PowerPoi
 ## Each trip
 
 Slide 2 (key points and route graphic) and slide 3 (route forecast table) are edited by hand.
+Each hourly build drops slide 3 rows for days already past (it reads the date in the Day column,
+e.g. "Tue 1 Dec"), keeping at least one row.
 Edit them in the downloaded deck, or replace `assets/pegasus_template.pptx` with the edited deck
 (keep the linked pictures) so the hourly builds carry them.
 

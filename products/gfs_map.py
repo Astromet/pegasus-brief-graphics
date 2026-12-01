@@ -136,16 +136,19 @@ def render(init, fff):
     ax.add_feature(cfeature.BORDERS.with_scale("50m"), edgecolor="#2b2b2b", linewidth=0.8, zorder=2)
     ax.add_feature(cfeature.STATES.with_scale("50m"), edgecolor="#555555", linewidth=0.5, zorder=2)
 
-    # dotted lat/lon grid with small inline labels (like the GALWEM chart)
+    # dotted lat/lon grid with inline labels (like the GALWEM chart), dark enough to read over water
+    GRID = "#262626"
     for lo in range(-105, -50, 5):
-        ax.plot([lo, lo], [lat0, lat1], transform=pc, color="#6d6d6d", lw=0.6, ls=(0, (1, 3)), zorder=2.5)
+        ax.plot([lo, lo], [lat0, lat1], transform=pc, color=GRID, lw=1.0, ls=(0, (1, 2.2)), zorder=2.5)
     for la in range(5, 45, 5):
-        ax.plot([lon0, lon1], [la, la], transform=pc, color="#6d6d6d", lw=0.6, ls=(0, (1, 3)), zorder=2.5)
+        ax.plot([lon0, lon1], [la, la], transform=pc, color=GRID, lw=1.0, ls=(0, (1, 2.2)), zorder=2.5)
+    halo = [pe.withStroke(linewidth=1.6, foreground="white")]
     for lo in range(-100, -50, 5):
         for la in range(10, 45, 5):
-            ax.text(lo + 0.15, la + 0.35, f"{la}N", transform=pc, fontsize=5.5, color="#555", zorder=2.6)
-            ax.text(lo + 0.15, la - 1.9, f"{abs(lo)}W", transform=pc, fontsize=5.5, color="#555",
-                    rotation=90, zorder=2.6)
+            ax.text(lo + 0.15, la + 0.35, f"{la}N", transform=pc, fontsize=7, color=GRID, fontweight="bold",
+                    zorder=2.6, path_effects=halo)
+            ax.text(lo + 0.15, la - 2.1, f"{abs(lo)}W", transform=pc, fontsize=7, color=GRID, fontweight="bold",
+                    rotation=90, zorder=2.6, path_effects=halo)
 
     # MSLP every 4 mb, gray, labeled
     cs = ax.contour(lons, lats, mslp, levels=np.arange(960, 1060, 4), colors="#5c5c5c", linewidths=1.0,
