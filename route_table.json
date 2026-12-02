@@ -1,0 +1,73 @@
+{
+ "built": "2026-12-02T13:06-05:00",
+ "rows": [
+  {
+   "day": "Wed 2 Dec",
+   "date": "2026-12-02",
+   "location": "~26.5N 80.0W, 15 nm S of Palm Beach",
+   "temp": "79F / 81F",
+   "wind": "NE 5\u201315 kt",
+   "seas": "1\u20132 ft, 5 s period",
+   "wx": "Isolated showers and thunderstorms by day",
+   "max_seas": 2.1325459480285645,
+   "storm": true,
+   "where": "15 nm S of Palm Beach"
+  },
+  {
+   "day": "Thu 3 Dec",
+   "date": "2026-12-03",
+   "location": "Arrive Port Canaveral ~8 AM; in port",
+   "temp": "75F / 76F",
+   "wind": "E 5\u201315 kt",
+   "seas": "Adjacent waters: ~2 ft, 8 s period",
+   "wx": "Isolated showers and thunderstorms",
+   "max_seas": 2.2965879440307617,
+   "storm": true,
+   "where": "Port Canaveral"
+  },
+  {
+   "day": "Fri 4 Dec",
+   "date": "2026-12-04",
+   "location": "Port Canaveral (in port)",
+   "temp": "76F / 76F",
+   "wind": "SSE 5\u201310 kt",
+   "seas": "Adjacent waters: 2\u20133 ft, 5 s period",
+   "wx": "Scattered showers and thunderstorms by day",
+   "max_seas": 2.657480478286743,
+   "storm": true,
+   "where": "Port Canaveral"
+  },
+  {
+   "day": "Sat 5 Dec",
+   "date": "2026-12-05",
+   "location": "Depart Port Canaveral ~8 AM; noon ~28.0N 80.4W, 10 nm ESE of Melbourne",
+   "temp": "75F / 79F",
+   "wind": "SE 5\u201310 kt",
+   "seas": "~2 ft, 6 s period",
+   "wx": "None expected",
+   "max_seas": 2.460629940032959,
+   "storm": false,
+   "where": "10 nm ESE of Melbourne"
+  },
+  {
+   "day": "Sun 6 Dec",
+   "date": "2026-12-06",
+   "location": "~25.7N 80.1W, off Miami",
+   "temp": "79F / 80F",
+   "wind": "SE 5\u201315 kt",
+   "seas": "~2 ft, 4 s period",
+   "wx": "Isolated showers and thunderstorms at night",
+   "max_seas": 2.3293964862823486,
+   "storm": true,
+   "where": "off Miami"
+  }
+ ],
+ "key_points": [
+  "Today: NE 5\u201315 kt, seas 1\u20132 ft, 5 s period; isolated showers and thunderstorms by day",
+  "Highest seas Fri 4 Dec: up to 3 ft (Port Canaveral)",
+  "Thunderstorms possible: Wed, Thu, Fri, Sun",
+  "Arrive Port Canaveral ~8 AM Thu 12/3; depart Port Canaveral ~8 AM Sat 12/5; arrive SSC ~11:30 PM Thu 12/10"
+ ],
+ "gfs": "2026-12-02T12Z",
+ "wave": "2026-12-02T12Z"
+}
