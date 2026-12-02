@@ -10,11 +10,12 @@ import sys
 import traceback
 from pathlib import Path
 
-from products import deck, gfs_maps
+from products import deck, gfs_maps, route_table
 from products.common import now_utc
 
 PRODUCTS = {
     "gfs_maps": gfs_maps.build,
+    "route_table": route_table.build,
     "deck": deck.build,      # last: embeds the current images
 }
 

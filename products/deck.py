@@ -201,6 +201,79 @@ def _relink_waves(files, today):
     return f"wave links: GFS-Wave {init:%d/%HZ} ({n} links)"
 
 
+def _apply_route_table(out):
+    """Template bytes with slide 3's table and slide 2's key points rebuilt from route_table.json
+    (written by route_table.py). Returns None when there is no table to apply."""
+    import copy
+    import json
+    try:
+        rt = json.loads((out / "route_table.json").read_text())
+    except Exception:  # noqa: BLE001
+        return None
+    from pptx import Presentation
+    from pptx.dml.color import RGBColor
+    from pptx.text.text import _Paragraph
+    from pptx.util import Emu
+    prs = Presentation(TEMPLATE)
+    tables = [(s, sh) for s in prs.slides for sh in s.shapes
+              if sh.has_table and sh.table.cell(0, 0).text.strip().lower().startswith("day")]
+    if tables:
+        slide, frame = tables[0]
+        t = frame.table
+        base = copy.deepcopy(t.rows[1]._tr)
+        for tr in [r._tr for r in list(t.rows)[1:]]:
+            tr.getparent().remove(tr)
+        rows = rt.get("rows") or [{"day": "—", "location": (rt.get("key_points") or ["Trip complete"])[0],
+                                   "temp": "", "wind": "", "seas": "", "wx": ""}]
+        for i, r in enumerate(rows):
+            tr = copy.deepcopy(base)
+            t._tbl.append(tr)
+            row = t.rows[i + 1]
+            fill = RGBColor(0xEE, 0xF3, 0xF8) if (i + 1) % 2 == 0 else RGBColor(0xFF, 0xFF, 0xFF)
+            for j, key in enumerate(("day", "location", "temp", "wind", "seas", "wx")):
+                c = row.cells[j]
+                tf = c.text_frame
+                para = tf.paragraphs[0]
+                for extra in tf.paragraphs[1:]:
+                    extra._p.getparent().remove(extra._p)
+                runs = para.runs
+                for x in runs[1:]:
+                    x._r.getparent().remove(x._r)
+                runs[0].text = str(r.get(key, ""))
+                runs[0].font.color.rgb = RGBColor(0, 0, 0)
+                c.fill.solid()
+                c.fill.fore_color.rgb = fill
+        frame.height = Emu(sum(r.height for r in t.rows))
+        src = f"GFS {rt.get('gfs', '?')}" + (f", GFS-Wave {rt['wave']}" if rt.get("wave") else "")
+        notes = slide.notes_slide.notes_text_frame
+        keep = notes.text.split("\n\n", 1)[-1] if "\n\n" in notes.text else notes.text
+        notes.text = (f"Auto Update Slide: built {rt.get('built', '')} from model guidance ({src}) at the barge's "
+                      "scheduled position (assets/trip.json). Rows run from today through the day after the final arrival.\n\n" + keep)
+    kp = rt.get("key_points")
+    if kp:
+        for s in prs.slides:
+            if s.shapes.title is not None and s.shapes.title.text.strip() == "Key Points":
+                body = [sh for sh in s.shapes if sh.has_text_frame and sh != s.shapes.title
+                        and not sh.name.startswith("Route Label") and len(sh.text_frame.text) > 20]
+                if not body:
+                    break
+                tf = body[0].text_frame
+                first = tf.paragraphs[0]
+                for extra in tf.paragraphs[1:]:
+                    extra._p.getparent().remove(extra._p)
+                for x in first.runs[1:]:
+                    x._r.getparent().remove(x._r)
+                first.runs[0].text = kp[0]
+                for text in kp[1:]:
+                    p_ = copy.deepcopy(first._p)
+                    tf._txBody.append(p_)
+                    _Paragraph(p_, tf).runs[0].text = text
+                break
+    buf = io.BytesIO()
+    prs.save(buf)
+    return buf.getvalue()
+
+
 def _retitle(files, order, days):
     gi = si = 0
     for name in order:
@@ -222,7 +295,8 @@ def _retitle(files, order, days):
 def build(out):
     today = now_local().date()
     days = [today + dt.timedelta(days=i) for i in range(N_DAYS)]
-    src = zipfile.ZipFile(TEMPLATE)
+    built = _apply_route_table(out)
+    src = zipfile.ZipFile(io.BytesIO(built) if built else TEMPLATE)
     files = {n: src.read(n) for n in src.namelist()}
     order = _slide_order(files)
     n_gfs, n_seas = _retitle(files, order, days)

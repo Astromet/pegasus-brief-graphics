@@ -32,9 +32,13 @@ Slide 4 (NHC Tropical Outlooks) is hidden by default: right-click it in PowerPoi
 
 ## Each trip
 
-Slide 2 (key points and route graphic) and slide 3 (route forecast table) are edited by hand.
-Each hourly build drops slide 3 rows for days already past (it reads the date in the Day column,
-e.g. "Tue 1 Dec"), keeping at least one row.
+`assets/trip.json` holds the schedule (departures, port stays, arrivals, ET). Every build works out
+the slide 3 route table and the slide 2 key points from the newest GFS (temperature, wind,
+showers/thunderstorms) and GFS-Wave (seas) runs at the barge's scheduled position, every 3 hours
+through each day (`products/route_table.py`). Rows run from today through today+4, but stop at the
+day after the final arrival. In port, seas are for the adjacent waters (`seas_point`).
+
+The route map on slide 2 is drawn with `tools/route/` when the schedule changes.
 Edit them in the downloaded deck, or replace `assets/pegasus_template.pptx` with the edited deck
 (keep the linked pictures) so the hourly builds carry them.
 

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       products:
-        description: "Only build these products (space-separated: gfs_maps deck); blank = all"
+        description: "Only build these products (space-separated: gfs_maps route_table deck); blank = all"
         required: false
         default: ""
 
