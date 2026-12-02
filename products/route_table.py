@@ -40,7 +40,7 @@ WAVE_IDX = ("https://nomads.ncep.noaa.gov/pub/data/nccf/com/gfs/prod/gfs.{ymd}/{
             "gfswave.t{cc:02d}z.global.0p16.f{fff:03d}.grib2.idx")
 RAIN = 0.25          # mm/h: a grid point counts as raining
 AREA_NM = 40         # coverage is judged over this radius around the barge
-TSTORM_CAPE = 800    # J/kg with rain around: thunderstorms possible
+TSTORM_CAPE = 1000   # J/kg with rain around: thunderstorms possible
 
 
 # ---------------------------------------------------------------- data
@@ -167,12 +167,12 @@ def _dir(u, v):
 
 
 def _range(lo, hi, step, unit):
-    lo, hi = step * math.floor(lo / step), step * math.ceil(hi / step)
+    lo, hi = step * round(lo / step), step * round(hi / step)
     if hi <= lo:
         hi = lo + step
     if lo <= 0 and unit == "kt":
         return f"{hi} kt or less"
-    return f"{lo}–{hi} {unit}" if hi - lo > 0 else f"~{lo} {unit}"
+    return f"{lo}–{hi} {unit}"
 
 
 def _ft(lo, hi):
@@ -200,7 +200,8 @@ def day_row(trip, day, G, Wv):
         if not (d0 <= lt < d0 + dt.timedelta(days=1)):
             continue
         leg, (la, lo) = T.where(trip, vt)
-        t = _interp(G, "t2", i, la, lo)
+        tp = leg.get("temp_point") if leg["kind"] == "port" else None
+        t = _interp(G, "t2", i, *(tp or (la, lo)))
         (temps_night if lt.hour < 10 else temps_day).append(t)
         if 7 <= lt.hour <= 19:
             winds.append((_interp(G, "u", i, la, lo), _interp(G, "v", i, la, lo)))

@@ -4,11 +4,11 @@
   "legs": [
     {"kind": "transit", "track": "outbound", "from": "SSC", "to": "Port Canaveral",
      "depart": "2026-11-27T20:30-05:00", "arrive": "2026-12-03T08:00-05:00"},
-    {"kind": "port", "place": "Port Canaveral", "lat": 28.41, "lon": -80.60, "seas_point": [28.40, -80.45],
+    {"kind": "port", "place": "Port Canaveral", "lat": 28.41, "lon": -80.60, "seas_point": [28.40, -80.45], "temp_point": [28.40, -80.75],
      "start": "2026-12-03T08:00-05:00", "end": "2026-12-05T08:00-05:00"},
     {"kind": "transit", "track": "return", "from": "Port Canaveral", "to": "SSC",
      "depart": "2026-12-05T08:00-05:00", "arrive": "2026-12-10T23:30-05:00"},
-    {"kind": "port", "place": "SSC", "lat": 30.36, "lon": -89.60, "seas_point": null,
+    {"kind": "port", "place": "SSC", "lat": 30.36, "lon": -89.60, "seas_point": null, "temp_point": [30.36, -89.60],
      "start": "2026-12-10T23:30-05:00", "end": null}
   ],
   "key_points_extra": []
