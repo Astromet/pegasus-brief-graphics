@@ -2,7 +2,7 @@ name: Update Pegasus graphics
 
 on:
   schedule:
-    - cron: "23 * * * *"   # hourly; GFS and GFS-Wave runs post about every 6 hours
+    - cron: "11,41 * * * *"   # every 30 minutes (GitHub sometimes skips scheduled runs)
   workflow_dispatch:
     inputs:
       products:

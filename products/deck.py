@@ -142,6 +142,65 @@ def _refresh_dates(files, now):
     return n
 
 
+# Seas slides: the template links NCEP MAG GFS-Wave images from the 06Z run at F012/036/060/084/108
+# (18Z on days 1-5). MAG's 06/ folder still holds yesterday's run until about 5 AM ET, so each build
+# switches the links to the newest run actually posted and sets the forecast hour for 18Z each day.
+MAG_WAVE_RE = re.compile(r"https://mag\.ncep\.noaa\.gov/data/gfs-wave/(\d\d)/gfs-wave_goam_(\d{3})_([a-z_]+)\.gif")
+MAG_WAVE = "https://mag.ncep.noaa.gov/data/gfs-wave/{cc:02d}/gfs-wave_goam_{fff:03d}_{param}.gif"
+
+
+def _posted_since(url, init):
+    import email.utils
+    import requests
+    from .common import UA
+    try:
+        r = requests.head(url, headers=UA, timeout=25, allow_redirects=True)
+        if r.status_code != 200 or not r.headers.get("Last-Modified"):
+            return False
+        return email.utils.parsedate_to_datetime(r.headers["Last-Modified"]) >= init
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _wave_run(today):
+    """Newest GFS-Wave run whose day-5 18Z image is on MAG (posted after that run's start)."""
+    now = dt.datetime.now(dt.timezone.utc)
+    start = now.replace(hour=now.hour - now.hour % 6, minute=0, second=0, microsecond=0)
+    day5 = dt.datetime(today.year, today.month, today.day, 18, tzinfo=dt.timezone.utc) + dt.timedelta(days=4)
+    day1 = day5 - dt.timedelta(days=4)
+    for back in range(0, 30, 6):
+        init = start - dt.timedelta(hours=back)
+        if init > day1:          # a run starting after today's 18Z has no image for today
+            continue
+        fff = int((day5 - init).total_seconds() // 3600)
+        if _posted_since(MAG_WAVE.format(cc=init.hour, fff=fff, param="sig_wv_ht"), init):
+            return init
+    return None
+
+
+def _relink_waves(files, today):
+    init = _wave_run(today)
+    if init is None:
+        return "wave links: no new run found, template links kept"
+    base = dt.datetime(today.year, today.month, today.day, 18, tzinfo=dt.timezone.utc)
+    n = 0
+    for name in list(files):
+        if not (name.startswith("ppt/slides/_rels/") and name.endswith(".rels")):
+            continue
+        rels = files[name].decode("utf-8")
+        if "gfs-wave_goam_" not in rels:
+            continue
+
+        def sub(m):
+            nonlocal n
+            day = (6 + int(m.group(2))) // 24          # template: 06Z run, F012 = day 0 ... F108 = day 4
+            fff = int((base + dt.timedelta(days=day) - init).total_seconds() // 3600)
+            n += 1
+            return MAG_WAVE.format(cc=init.hour, fff=fff, param=m.group(3))
+        files[name] = MAG_WAVE_RE.sub(sub, rels).encode("utf-8")
+    return f"wave links: GFS-Wave {init:%d/%HZ} ({n} links)"
+
+
 def _retitle(files, order, days):
     gi = si = 0
     for name in order:
@@ -168,6 +227,7 @@ def build(out):
     order = _slide_order(files)
     n_gfs, n_seas = _retitle(files, order, days)
     n_dates = _refresh_dates(files, now_local())
+    wave_note = _relink_waves(files, today)
     dropped = 0
     for name in order:  # route table: drop days already past
         xml = files[name].decode("utf-8")
@@ -248,7 +308,7 @@ def build(out):
             z.writestr(n, files[n], compress_type=zipfile.ZIP_STORED if n.endswith((".gif", ".png", ".jpg", ".jpeg"))
                        else zipfile.ZIP_DEFLATED)
     tmp.replace(out / OUT_NAME)
-    note = f"{ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas; {n_dates} date fields set; {dropped} past day(s) dropped from route table"
+    note = f"{ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas; {n_dates} date fields set; {dropped} past day(s) dropped from route table; {wave_note}"
     if failed:
         note += f"; kept previous image for: {', '.join(failed[:8])}"
     return note

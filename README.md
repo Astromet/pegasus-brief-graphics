@@ -1,11 +1,11 @@
 # NASA Pegasus barge forecast graphics (SSC to KSC)
 
-**Current deck (all images embedded, rebuilt every hour):** https://astromet.github.io/pegasus-brief-graphics/Pegasus_Barge_Brief.pptx
+**Current deck (all images embedded, rebuilt every 30 minutes):** https://astromet.github.io/pegasus-brief-graphics/Pegasus_Barge_Brief.pptx
 
 Status of every product (last good update, errors): https://astromet.github.io/pegasus-brief-graphics/
 
 A scheduled GitHub Action rebuilds the auto-updating images for the Pegasus barge forecast
-PowerPoint every hour and publishes them with GitHub Pages at
+PowerPoint every 30 minutes and publishes them with GitHub Pages at
 `https://astromet.github.io/pegasus-brief-graphics/<file>`. The deck links to those addresses,
 so opening it pulls the latest images; the published deck also has them saved inside it.
 
@@ -16,7 +16,8 @@ so opening it pulls the latest images; the published deck also has them saved in
 
 The Seas slides link straight to NCEP MAG GFS-Wave (Gulf of America) images from the 06Z run at
 forecast hours 012, 036, 060, 084 and 108, which are 18Z (1 PM EST) on today … today+4. Those
-addresses never change, so the Seas slides work even without this site. Each map is cropped to
+addresses never change, so the template works even without this site. Each build switches the links in
+the published deck to the newest GFS-Wave run NCEP has posted (00Z, 06Z, 12Z or 18Z), still valid 18Z each day. Each map is cropped to
 92.5W-78W, 22N-30.7N (New Orleans to Port Canaveral); the color scale beside it and the strip above
 it (model run and valid time) are crops of the same linked image. The 06Z run posts about 5 AM ET.
 
