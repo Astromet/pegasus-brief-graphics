@@ -261,8 +261,27 @@ def build(out):
         rels = files[rels_name].decode("utf-8")
         tags = {_attr(t, "Id"): t for t in REL_RE.findall(rels)}
         slide_no = re.search(r"slide(\d+)\.xml", name).group(1)
+        seen, split = {}, {}  # a copied picture can share its stored image with a different link
         for embed_id, link_id in BLIP_RE.findall(xml):
             etag, ltag = tags.get(embed_id), tags.get(link_id)
+            if etag and ltag:
+                target = _attr(ltag, "Target")
+                if (embed_id, target) in split:
+                    continue                      # already handled with this pair's own stored image
+                if seen.setdefault(embed_id, target) != target:
+                    k = 1
+                    while f"{embed_id}x{k}" in tags:
+                        k += 1
+                    new_id = f"{embed_id}x{k}"
+                    xml = xml.replace(f'<a:blip r:embed="{embed_id}" r:link="{link_id}"',
+                                      f'<a:blip r:embed="{new_id}" r:link="{link_id}"')
+                    etag = etag.replace(f'Id="{embed_id}"', f'Id="{new_id}"')
+                    rels = rels.replace("</Relationships>", etag + "</Relationships>")
+                    tags[new_id] = etag
+                    split[(embed_id, target)] = new_id
+                    embed_id = new_id
+                else:
+                    split[(embed_id, target)] = embed_id
             if not etag or not ltag or _attr(ltag, "TargetMode") != "External":
                 continue
             data = fetch(_attr(ltag, "Target").replace("&amp;", "&"))
@@ -284,6 +303,7 @@ def build(out):
         if LINK_ONLY_RE.search(xml):
             failed.append(f"slide{slide_no}: link-only picture left as is")
         files[rels_name] = rels.encode("utf-8")
+        files[name] = xml.encode("utf-8")
 
     # drop media no longer referenced by any relationship
     used = set()
