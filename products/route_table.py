@@ -259,7 +259,7 @@ def day_row(trip, day, G, Wv):
     if leg["kind"] == "port" and not leg.get("seas_point"):
         sea = "In port (no seas)"
     elif seas:
-        sea = _ft(min(seas), max(seas)) + (f", {np.nanmean(pers):.0f} s period" if pers and np.isfinite(np.nanmean(pers)) else "")
+        sea = _ft(min(seas), max(seas))
         if leg["kind"] == "port":
             sea = "Adjacent waters: " + sea
     else:
