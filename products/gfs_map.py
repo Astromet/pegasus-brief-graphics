@@ -1,7 +1,6 @@
 """GFS surface map drawn from raw NOMADS GRIB in a clean, GALWEM-like style:
 tan land, light blue-gray ocean, 6-h precipitation (green -> dark green -> yellow -> red),
-gray MSLP isobars, black 10-m wind barbs, dotted lat/lon grid with inline labels, and the
-1000-500 mb thickness (570 solid red, 540 solid blue, others red dashed).
+dark gray MSLP isobars, black 10-m wind barbs, and a dotted lat/lon grid with inline labels.
 
 Pegasus frame: 98W-70W, 19.8N-35N in an undistorted Mercator view, the whole image shown on
 the slide (no crop). The product line sits in a white band along the bottom. Rendered at
@@ -13,7 +12,6 @@ import tempfile
 import numpy as np
 
 from .common import get
-from .gfs_thick import LEVELS, thickness
 
 SCALE = 2
 LON0, LON1, LAT0, LAT1 = -98.0, -70.0, 19.8, 35.0
@@ -115,7 +113,6 @@ def render(init, fff):
     import matplotlib.pyplot as plt
 
     mslp, u, v, pcp, cloud, lats, lons = _fields(init, fff)
-    lat_t, lon_t, th = thickness(init, fff)
     lon0, lon1, lat0, lat1 = LON0, LON1, LAT0, LAT1
     proj = ccrs.Mercator()
     pc = ccrs.PlateCarree()
@@ -150,11 +147,11 @@ def render(init, fff):
             ax.text(lo + 0.15, la - 2.1, f"{abs(lo)}W", transform=pc, fontsize=7, color=GRID, fontweight="bold",
                     rotation=90, zorder=2.6, path_effects=halo)
 
-    # MSLP every 4 mb, gray, labeled
-    cs = ax.contour(lons, lats, mslp, levels=np.arange(960, 1060, 4), colors="#5c5c5c", linewidths=1.0,
+    # MSLP every 4 mb, dark gray, labeled
+    cs = ax.contour(lons, lats, mslp, levels=np.arange(960, 1060, 4), colors="#363636", linewidths=1.15,
                     transform=pc, zorder=3)
     for t in ax.clabel(cs, fmt="%d", fontsize=7.5, inline=True, inline_spacing=3):
-        t.set_color("#4d4d4d")
+        t.set_color("#262626")
 
     _highs_lows(ax, pc, lons, lats, mslp, pe)
 
@@ -163,26 +160,11 @@ def render(init, fff):
     ax.barbs(lons[::s, ::s], lats[::s, ::s], u[::s, ::s], v[::s, ::s], transform=pc, length=4.0,
              linewidth=0.7, color="black", zorder=4, sizes=dict(emptybarb=0))
 
-    # 1000-500 mb thickness: 570 solid red, 540 solid blue, others red dashed (as before)
-    styles = []
-    for lev in LEVELS:
-        if lev == 570:
-            styles.append(("#e00000", "solid", 1.5))
-        elif lev == 540:
-            styles.append(("#0040ff", "solid", 1.5))
-        else:
-            styles.append(("#e00000", (0, (5, 3)), 1.4))
-    ct = ax.contour(lon_t, lat_t, th, levels=LEVELS, colors=[c for c, _, _ in styles],
-                    linestyles=[ls for _, ls, _ in styles], linewidths=[w for _, _, w in styles],
-                    transform=pc, zorder=5)
-    # thickness labels: reuse the in-view labeler (works in display pixels of a 1280x1024 frame)
-    _label_thickness(ax, pc, lon_t, lat_t, th, styles, pe)
-
     # product line in a white band along the bottom of the image
     valid = init + dt.timedelta(hours=fff)
     ax.add_patch(plt.Rectangle((0, 0), 1, BAND / H, transform=ax.transAxes, color="white", zorder=8))
     ax.text(0.5, BAND / 2 / H, f"GFS {init:%m/%d/%y %H}UTC  {fff:03d}HR FCST  VALID {valid:%a %m/%d/%y %H}UTC   "
-            "6-HR PRECIP (IN), CLOUD COVER, MSLP (MB), 10-M WIND (KT), 1000-500 MB THICKNESS (DAM)",
+            "6-HR PRECIP (IN), CLOUD COVER, MSLP (MB), 10-M WIND (KT)",
             transform=ax.transAxes, ha="center", va="center", fontsize=7.5, zorder=9)
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=100 * SCALE)
@@ -192,44 +174,6 @@ def render(init, fff):
     out = io.BytesIO()
     im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(out, "PNG", optimize=True)
     return out.getvalue()
-
-
-def _label_thickness(ax, pc, lons, lats, th, styles, pe, spacing=480, margin=28):
-    """Thickness value labels along the lines, inside the map.
-    Positions are worked out in image pixel space (same Mercator mapping as the map)."""
-    import matplotlib.pyplot as plt
-    X, Y = _px(lons, lats)
-    f2 = plt.figure()
-    cs = f2.add_subplot().contour(X, Y, th, levels=LEVELS)
-    allsegs = cs.allsegs
-    plt.close(f2)
-    x0, x1, y0, y1 = margin, W - margin, margin, H - BAND - margin  # visible map
-    placed = []
-    for lev, segs, (color, _, _) in zip(LEVELS, allsegs, styles):
-        for seg in segs:
-            if len(seg) < 2:
-                continue
-            px, py = seg[:, 0], seg[:, 1]
-            inside = (px > x0) & (px < x1) & (py > y0) & (py < y1)
-            idx = np.flatnonzero(np.diff(np.r_[0, inside.astype(int), 0]))
-            for a, b in zip(idx[::2], idx[1::2]):
-                rx, ry = px[a:b], py[a:b]
-                if len(rx) < 2:
-                    continue
-                d = np.r_[0, np.cumsum(np.hypot(np.diff(rx), np.diff(ry)))]
-                if d[-1] < 60:
-                    continue
-                n = max(1, int(d[-1] // spacing))
-                for k in range(n):
-                    i = min(np.searchsorted(d, d[-1] * (k + 0.5) / n), len(rx) - 1)
-                    Xp, Yp = rx[i], ry[i]
-                    if any(abs(Xp - qx) < 60 and abs(Yp - qy) < 20 for qx, qy in placed):
-                        continue
-                    placed.append((Xp, Yp))
-                    lon, lat = _lonlat(Xp, Yp)
-                    ax.text(lon, lat, f"{lev:.0f}", color=color, fontsize=7.5, ha="center", va="center",
-                            zorder=6, transform=pc,
-                            path_effects=[pe.withStroke(linewidth=2.2, foreground="white")])
 
 
 def _highs_lows(ax, pc, lons, lats, mslp, pe, win=29, min_depth=1.5):
