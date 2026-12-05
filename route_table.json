@@ -1,0 +1,73 @@
+{
+ "built": "2026-12-05T03:58-05:00",
+ "rows": [
+  {
+   "day": "Sat 5 Dec",
+   "date": "2026-12-05",
+   "location": "Depart Port Canaveral ~8 AM; noon ~28.0N 80.4W, 10 nm ESE of Melbourne",
+   "temp": "72F / 79F",
+   "wind": "SE 5\u201310 kt",
+   "seas": "~2 ft",
+   "wx": "Isolated showers and thunderstorms at night",
+   "max_seas": 2.3950130939483643,
+   "storm": true,
+   "where": "10 nm ESE of Melbourne"
+  },
+  {
+   "day": "Sun 6 Dec",
+   "date": "2026-12-06",
+   "location": "~25.7N 80.1W, off Miami",
+   "temp": "78F / 80F",
+   "wind": "ESE 10\u201315 kt",
+   "seas": "~2 ft",
+   "wx": "None expected",
+   "max_seas": 2.1653544902801514,
+   "storm": false,
+   "where": "off Miami"
+  },
+  {
+   "day": "Mon 7 Dec",
+   "date": "2026-12-07",
+   "location": "~24.4N 81.9W, 10 nm SW of Key West",
+   "temp": "80F / 81F",
+   "wind": "ESE 10\u201315 kt",
+   "seas": "2\u20133 ft",
+   "wx": "Isolated showers by day",
+   "max_seas": 2.690288782119751,
+   "storm": false,
+   "where": "10 nm SW of Key West"
+  },
+  {
+   "day": "Tue 8 Dec",
+   "date": "2026-12-08",
+   "location": "~25.1N 84.4W, 90 nm WNW of Dry Tortugas",
+   "temp": "78F / 78F",
+   "wind": "ESE 10\u201315 kt",
+   "seas": "~2 ft",
+   "wx": "None expected",
+   "max_seas": 2.1325459480285645,
+   "storm": false,
+   "where": "90 nm WNW of Dry Tortugas"
+  },
+  {
+   "day": "Wed 9 Dec",
+   "date": "2026-12-09",
+   "location": "~26.9N 86.2W, 185 nm SSW of Apalachicola",
+   "temp": "77F / 77F",
+   "wind": "SSE 10\u201315 kt",
+   "seas": "2\u20133 ft",
+   "wx": "Scattered showers",
+   "max_seas": 2.657480478286743,
+   "storm": false,
+   "where": "185 nm SSW of Apalachicola"
+  }
+ ],
+ "key_points": [
+  "Today: SE 5\u201310 kt, seas ~2 ft; isolated showers and thunderstorms at night",
+  "Highest seas Mon 7 Dec: up to 3 ft (10 nm SW of Key West)",
+  "Thunderstorms possible: Sat",
+  "Depart Port Canaveral ~8 AM Sat 12/5; arrive SSC ~11:30 PM Thu 12/10"
+ ],
+ "gfs": "2026-12-05T00Z",
+ "wave": "2026-12-05T00Z"
+}
