@@ -19,12 +19,12 @@ TOTAL = sum(nm(a, b) for a, b in zip(OUT, OUT[1:]))
 PLAN_OUT_H = 111.5                      # the graphic's planned trip: 7:30pm 11/27 -> 11:00am 12/02
 RET_H = PLAN_OUT_H + 24                 # "about a day longer"
 RET = OUT[::-1]
-DEP = dt.datetime(2026, 12, 5, 8, 0)    # morning of the 5th, ET
+DEP = dt.datetime(2026, 12, 7, 8, 0)    # delayed: morning of Mon 12/7, ET
 ARR = DEP + dt.timedelta(hours=RET_H)
 kt = TOTAL / RET_H
 if __name__ == "__main__":
     print(f"track {TOTAL:.0f} nm; outbound plan {TOTAL/PLAN_OUT_H:.1f} kt; return {kt:.1f} kt over {RET_H} h; arrive {ARR:%a %d %b %H:%M} ET")
-    t = dt.datetime(2026, 12, 5, 12)
+    t = DEP.replace(hour=12, minute=0)
     while t < ARR:
         p = along(RET, kt * (t - DEP).total_seconds() / 3600)
         print(f"noon {t:%a %d %b}: {p[0]:.2f}N {abs(p[1]):.2f}W")

@@ -33,7 +33,7 @@ for d in np.arange(60, TOTAL - 30, 70):
                 arrowprops=dict(arrowstyle="-|>,head_length=0.9,head_width=0.5", color="#1336c8", lw=0), zorder=3.2)
 # noon positions (red), port and SSC markers
 noons = []
-t = dt.datetime(2026, 12, 5, 12)
+t = DEP.replace(hour=12, minute=0)
 while t < ARR:
     p = along(RET, kt * (t - DEP).total_seconds() / 3600); noons.append((t, p)); t += dt.timedelta(days=1)
 for _, p in noons:
