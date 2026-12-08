@@ -289,6 +289,23 @@ def window(trip, today):
     return [today + dt.timedelta(days=i) for i in range(max(0, n))]
 
 
+def when(t):
+    """'Friday evening' style wording for public slides (no exact times)."""
+    t = t.astimezone(ET)
+    day, h = t.strftime("%A"), t.hour
+    if h < 5:
+        return f"early {day} morning"
+    if h < 10:
+        return f"{day} morning"
+    if h < 12:
+        return f"{day} late morning"
+    if h < 17:
+        return f"{day} afternoon"
+    if h < 21:
+        return f"{day} evening"
+    return f"late {day} night"
+
+
 def key_points(trip, rows):
     pts = []
     if rows:
@@ -307,8 +324,8 @@ def key_points(trip, rows):
     for lg in trip["legs"]:
         if lg["kind"] == "transit" and lg["arrive"] > now:
             if lg["depart"] > now:
-                sched.append(f"depart {lg['from']} ~{lg['depart'].astimezone(ET):%-I %p %a %-m/%-d}")
-            sched.append(f"arrive {lg['to']} ~{lg['arrive'].astimezone(ET):%-I:%M %p %a %-m/%-d}".replace(":00 ", " "))
+                sched.append(f"depart {lg['from']} {when(lg['depart'])}")
+            sched.append(f"arrive {lg['to']} {when(lg['arrive'])} (approximate)")
     if sched:
         s = "; ".join(sched)
         pts.append(s[0].upper() + s[1:])
