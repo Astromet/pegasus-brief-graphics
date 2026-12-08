@@ -244,8 +244,9 @@ def day_row(trip, day, G, Wv):
             loc = "; ".join(events) + f"; midday: {loc}"
 
     # temperatures
-    lo_t = min(temps_night) if temps_night else (min(temps_day) if temps_day else None)
-    hi_t = max(temps_day) if temps_day else (max(temps_night) if temps_night else None)
+    allt = temps_night + temps_day   # whole local day: a front can make the afternoon cooler than the morning
+    lo_t = min(allt) if allt else None
+    hi_t = max(allt) if allt else None
     temp = f"{lo_t:.0f}F / {hi_t:.0f}F" if lo_t is not None else "—"
     # wind
     if winds:
