@@ -17,7 +17,8 @@ REFS = [("Port Canaveral", 28.41, -80.60), ("Melbourne", 28.08, -80.60), ("Fort 
         ("Miami", 25.77, -80.13), ("Key Largo", 25.09, -80.44), ("Marathon", 24.71, -81.09),
         ("Key West", 24.55, -81.80), ("Dry Tortugas", 24.63, -82.87), ("Naples", 26.14, -81.79),
         ("Tampa Bay", 27.60, -82.76), ("Cedar Key", 29.14, -83.03), ("Apalachicola", 29.73, -84.98),
-        ("Pensacola", 30.35, -87.31), ("Mobile Bay", 30.23, -88.03), ("Southwest Pass", 28.93, -89.43),
+        ("Pensacola", 30.35, -87.31), ("Mobile Bay", 30.23, -88.03), ("Pascagoula", 30.34, -88.55),
+        ("Gulfport", 30.36, -89.09), ("Chandeleur Islands", 29.85, -88.84), ("Southwest Pass", 28.93, -89.43),
         ("Port Fourchon", 29.10, -90.20)]
 
 
@@ -50,7 +51,14 @@ def where(trip, t):
     legs = trip["legs"]
     for leg in legs:
         if leg["kind"] == "transit" and leg["depart"] <= t < leg["arrive"]:
-            path = TRACKS[leg["track"]]
+            path = [tuple(p) for p in leg["path"]] if leg.get("path") else TRACKS[leg["track"]]
+            cps = leg.get("checkpoints")
+            if cps:  # timed checkpoints along the path: constant speed between each pair
+                pts = [(dt.datetime.fromisoformat(c["t"]), c["along_nm"]) for c in cps]
+                for (t0, d0), (t1, d1) in zip(pts, pts[1:]):
+                    if t0 <= t <= t1:
+                        return leg, along(path, d0 + (d1 - d0) * ((t - t0) / (t1 - t0)))
+                return leg, along(path, pts[-1][1] if t > pts[-1][0] else pts[0][1])
             total = sum(nm(a, b) for a, b in zip(path, path[1:]))
             f = (t - leg["depart"]) / (leg["arrive"] - leg["depart"])
             return leg, along(path, f * total)
@@ -77,3 +85,19 @@ def place(lat, lon):
     brg = math.degrees(math.atan2((lon - best[2]) * math.cos(math.radians(lat)), lat - best[1])) % 360
     pts = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
     return f"{5 * round(d / 5):.0f} nm {pts[int((brg + 11.25) // 22.5) % 16]} of {best[0]}"
+
+
+def area(lat, lon):
+    """General area name for a position, for public slides: no coordinates or exact ranges."""
+    near = min(REFS, key=lambda r: nm((lat, lon), (r[1], r[2])))[0]
+    if lon > -80.45 and lat > 25.25:
+        return f"Atlantic off {near}"
+    if lat < 25.25 and lon > -82.95:
+        return f"Florida Straits near {near}"
+    if lat > 29.75 and lon < -88.3:
+        return "Mississippi Sound"
+    if lat < 26.5:
+        return "Southeast Gulf"
+    if lat < 28.6:
+        return "Eastern Gulf" if lon > -86.0 else "Central Gulf"
+    return f"Northern Gulf off {near}"

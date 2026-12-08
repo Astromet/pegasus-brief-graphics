@@ -239,9 +239,9 @@ def day_row(trip, day, G, Wv):
         here = "At SSC" if leg["place"] == "SSC" else f"{leg['place']} (in port)"
         loc = "; ".join(events + ([] if leg["place"] == "SSC" else ["in port"])) if events else here
     else:
-        loc = f"~{la:.1f}N {abs(lo):.1f}W, {T.place(la, lo)}"
+        loc = T.area(la, lo)
         if events:
-            loc = "; ".join(events) + f"; noon {loc}"
+            loc = "; ".join(events) + f"; midday: {loc}"
 
     # temperatures
     lo_t = min(temps_night) if temps_night else (min(temps_day) if temps_day else None)
@@ -279,7 +279,7 @@ def day_row(trip, day, G, Wv):
         wx = f"{ce} {kind} at night"
     return {"day": f"{day:%a} {day.day} {day:%b}", "date": f"{day:%Y-%m-%d}", "location": loc, "temp": temp,
             "wind": wind, "seas": sea, "wx": wx, "max_seas": max(seas) if seas else None, "storm": storm,
-            "where": leg.get("place") if leg["kind"] == "port" else T.place(la, lo)}
+            "where": leg.get("place") if leg["kind"] == "port" else T.area(la, lo)}
 
 
 def window(trip, today):
