@@ -232,9 +232,9 @@ def day_row(trip, day, G, Wv):
     for lg in trip["legs"]:
         if lg["kind"] == "transit":
             if lg["depart"].astimezone(ET).date() == day:
-                events.append(f"Depart {lg['from']} ~{lg['depart'].astimezone(ET):%-I:%M %p}".replace(":00 ", " "))
+                events.append(f"Depart {lg['from']} {when(lg['depart']).replace(lg['depart'].astimezone(ET).strftime('%A') + ' ', '').replace(' ' + lg['depart'].astimezone(ET).strftime('%A'), '')}")
             if lg["arrive"].astimezone(ET).date() == day:
-                events.append(f"Arrive {lg['to']} ~{lg['arrive'].astimezone(ET):%-I:%M %p}".replace(":00 ", " "))
+                events.append(f"Arrive {lg['to']} {when(lg['arrive']).replace(lg['arrive'].astimezone(ET).strftime('%A') + ' ', '').replace(' ' + lg['arrive'].astimezone(ET).strftime('%A'), '')}")
     if leg["kind"] == "port":
         here = "At SSC" if leg["place"] == "SSC" else f"{leg['place']} (in port)"
         loc = "; ".join(events + ([] if leg["place"] == "SSC" else ["in port"])) if events else here
