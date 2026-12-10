@@ -1,6 +1,7 @@
 """NASA Pegasus barge forecast deck (SSC to KSC), built after the map products.
 
-1. Dates in the "Forecast Charts: ..." and "... Seas" slide titles are set to today ... today+4.
+1. Dates in the "Forecast Charts: ..." and "... Seas" slide titles are set to today ... today+4. Chart and
+   seas slides for days after the route table's last day (the day after arrival) are left out.
 2. Every linked picture's current image is saved inside the deck, which is published as
    Pegasus_Barge_Brief.pptx. The template (assets/pegasus_template.pptx) keeps its links, so the
    downloaded copy still refreshes itself in PowerPoint when links are allowed.
@@ -274,6 +275,43 @@ def _apply_route_table(out):
     return buf.getvalue()
 
 
+def _forecast_days(out, today):
+    """Days the chart slides cover: today through the route table's last day (the day after the final
+    arrival), at most N_DAYS. Falls back to N_DAYS when there is no route table."""
+    try:
+        rows = json.loads((out / "route_table.json").read_text()).get("rows") or []
+        last = max(dt.date.fromisoformat(r["date"]) for r in rows)
+    except Exception:  # noqa: BLE001
+        return N_DAYS
+    return max(1, min(N_DAYS, (last - today).days + 1))
+
+
+def _drop_extra_days(data, n):
+    """Remove GFS chart and seas slides for days past the forecast window (slide n+1 onward of each set)."""
+    from pptx import Presentation
+    from lxml import etree
+    prs = Presentation(io.BytesIO(data) if data else TEMPLATE)
+    lst = prs.slides._sldIdLst
+    gi = si = dropped = 0
+    for sld_id, slide in list(zip(list(lst), list(prs.slides))):
+        xml = etree.tostring(slide._element, encoding="unicode")
+        kind = "g" if GFS_TITLE.search(xml) else "s" if SEAS_TITLE.search(xml) else None
+        if kind is None:
+            continue
+        idx = gi if kind == "g" else si
+        if kind == "g":
+            gi += 1
+        else:
+            si += 1
+        if idx >= n:
+            prs.part.drop_rel(sld_id.rId)
+            lst.remove(sld_id)
+            dropped += 1
+    buf = io.BytesIO()
+    prs.save(buf)
+    return buf.getvalue(), dropped
+
+
 def _retitle(files, order, days):
     gi = si = 0
     for name in order:
@@ -296,7 +334,9 @@ def build(out):
     today = now_local().date()
     days = [today + dt.timedelta(days=i) for i in range(N_DAYS)]
     built = _apply_route_table(out)
-    src = zipfile.ZipFile(io.BytesIO(built) if built else TEMPLATE)
+    n_days = _forecast_days(out, today)
+    built, n_cut = _drop_extra_days(built, n_days)
+    src = zipfile.ZipFile(io.BytesIO(built))
     files = {n: src.read(n) for n in src.namelist()}
     order = _slide_order(files)
     n_gfs, n_seas = _retitle(files, order, days)
@@ -402,7 +442,7 @@ def build(out):
             z.writestr(n, files[n], compress_type=zipfile.ZIP_STORED if n.endswith((".gif", ".png", ".jpg", ".jpeg"))
                        else zipfile.ZIP_DEFLATED)
     tmp.replace(out / OUT_NAME)
-    note = f"{ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas; {n_dates} date fields set; {dropped} past day(s) dropped from route table; {wave_note}"
+    note = f"{n_days}-day charts ({n_cut} later chart slides left out); {ok} pictures refreshed; titles {n_gfs} GFS + {n_seas} seas; {n_dates} date fields set; {dropped} past day(s) dropped from route table; {wave_note}"
     if failed:
         note += f"; kept previous image for: {', '.join(failed[:8])}"
     return note

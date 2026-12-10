@@ -210,10 +210,41 @@ def render(nd, valid, wind, gfs_init):
     return out.getvalue()
 
 
+# Peak wave period scale for the right-hand (MAG GFS-Wave) maps, drawn in the same style as the
+# wave height scale above. Colors and class limits are MAG's own (seconds), so the map still matches.
+PER_EDGES = [2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+PER_COLORS = ["#104e8b", "#0000ff", "#1e90ff", "#00b2ee", "#00eeee", "#00ff00", "#00cd00", "#008b00",
+              "#7fff00", "#ffff00", "#eeee00", "#ffd700", "#ff7f00", "#ff0000", "#ee4000", "#cd0000",
+              "#8b0000", "#cd8500"]
+
+
+def period_scale():
+    """PNG of the period scale alone, the size of the SCALE area on the 2x canvas."""
+    from PIL import Image, ImageDraw
+    from .common import font
+    S = 2
+    lx0, ly0, lx1, ly1 = [c * S for c in SCALE]
+    im = Image.new("RGB", (lx1 - lx0, ly1 - ly0), "white")
+    d = ImageDraw.Draw(im)
+    n = len(PER_COLORS)
+    bh = (ly1 - ly0 - 30 * S) / n
+    fl = font(int(13 * S), False)
+    for i, c in enumerate(PER_COLORS):
+        yb = (ly1 - ly0) - 10 * S - (i + 1) * bh
+        d.rectangle([8 * S, yb, 24 * S, yb + bh - 1], fill=c, outline="black")
+        if i:
+            d.text((27 * S, yb + bh - 9 * S), f"{PER_EDGES[i - 1]}", fill="black", font=fl)
+    d.text((6 * S, 2 * S), "SEC", fill="black", font=font(int(13 * S), True))
+    out = io.BytesIO()
+    im.save(out, "PNG", optimize=True)
+    return out.getvalue()
+
+
 def build(out):
     today = now_local().date()
     days = [today + dt.timedelta(days=i) for i in range(N_DAYS)]
     valids = [dt.datetime(d.year, d.month, d.day, 18, tzinfo=dt.timezone.utc) for d in days]
+    (out / "wave_per_scale.png").write_bytes(period_scale())
     nd = load_ndfd(out)
     gfs_init, winds = _gfs_wind(valids)
     meta, made, missing = {}, 0, []
