@@ -186,14 +186,11 @@ def render(nd, valid, wind, gfs_init):
     d = ImageDraw.Draw(canvas)
     # header line in the strip area (the slide shows it enlarged above the map)
     vt = valid
-    text = f"NDFD WAVE HT (FT) + GFS 10M WIND (KT)  VALID {vt:%a %m/%d/%y %HUTC}".upper()
+    text = f"NDFD WAVE HT (FT) + GFS 10M WIND (KT) VALID {vt:%a %m/%d/%y %HUTC}".upper()
     sx0, sy0, sx1, sy1 = [c * S for c in STRIP]
-    size = int(21 * S)
-    while size > 10 and d.textlength(text, font=font(size, True)) > 0.97 * (sx1 - sx0):
-        size -= 1
-    f = font(size, True)
-    tw = d.textlength(text, font=f)
-    d.text(((sx0 + sx1) / 2 - tw / 2, (sy0 + sy1) / 2 - size * 0.62), text, fill="black", font=f)
+    # same block font, size and baseline as the header on the MAG period map beside it
+    from . import magfont
+    magfont.draw(d, text, (sx0 + sx1) / 2 - magfont.width(text, S) / 2, sy0 + 11 * S, scale=S)
     # color scale: discrete boxes with labels, like the MAG images
     lx0, ly0, lx1, ly1 = [c * S for c in SCALE]
     n = len(COLORS)
