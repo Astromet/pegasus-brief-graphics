@@ -187,7 +187,7 @@ def _coverage(frac):
     return None if frac < 0.08 else "Isolated" if frac < 0.25 else "Scattered" if frac < 0.55 else "Numerous"
 
 
-def day_row(trip, day, G, Wv):
+def day_row(trip, day, G, Wv, nd=None):
     """One table row for a local date, sampling every 3-hourly guidance time at the barge's position."""
     g_valid = [dt.datetime.strptime(str(G["run"]), "%Y%m%d%H").replace(tzinfo=dt.timezone.utc) + dt.timedelta(hours=int(h))
                for h in G["hours"]]
@@ -211,6 +211,17 @@ def day_row(trip, day, G, Wv):
         (cov_day if 7 <= lt.hour <= 19 else cov_eve).append(frac)
         if frac >= 0.08 and cape.size and float(np.nanmax(np.where(rain >= RAIN, cape, 0))) >= TSTORM_CAPE:
             storm = True
+    if nd is not None:   # NWS NDFD wave height at the barge (or adjacent waters in port), every 3 h by day
+        from .ndfd_seas import ndfd_at
+        for hh in range(7, 20, 3):
+            vt = dt.datetime(day.year, day.month, day.day, hh, tzinfo=ET)
+            leg, (la, lo) = T.where(trip, vt)
+            sp = leg.get("seas_point") if leg["kind"] == "port" else (la, lo)
+            if sp:
+                h = ndfd_at(nd, vt, sp[0], sp[1])
+                if np.isfinite(h):
+                    seas.append(h)
+        w_valid = []     # NDFD replaces GFS-Wave for the seas column
     for i, vt in enumerate(w_valid):
         lt = vt.astimezone(ET)
         if not (d0 <= lt < d0 + dt.timedelta(days=1)) or not (7 <= lt.hour <= 19):
@@ -362,8 +373,15 @@ def build(out):
             note_w = f", GFS-Wave {w_init:%d/%HZ}"
         except Exception as e:  # noqa: BLE001
             note_w = f", GFS-Wave failed ({type(e).__name__})"
-    rows = [day_row(trip, d, G, Wv) for d in days]
+    nd, note_n = None, ""
+    try:
+        from .ndfd_seas import load_ndfd
+        nd = load_ndfd(out)
+        note_n = ", seas from NDFD"
+    except Exception as e:  # noqa: BLE001
+        note_n = f", NDFD failed ({type(e).__name__}): seas from GFS-Wave"
+    rows = [day_row(trip, d, G, Wv, nd) for d in days]
     result.update(rows=rows, key_points=key_points(trip, rows), gfs=f"{g_init:%Y-%m-%dT%HZ}",
-                  wave=f"{w_init:%Y-%m-%dT%HZ}" if Wv else None)
+                  wave=("NDFD" if nd is not None else (f"{w_init:%Y-%m-%dT%HZ}" if Wv else None)))
     (out / "route_table.json").write_text(json.dumps(result, indent=1))
-    return f"{len(rows)} rows from GFS {g_init:%d/%HZ}{note_w}"
+    return f"{len(rows)} rows from GFS {g_init:%d/%HZ}{note_w}{note_n}"
