@@ -187,6 +187,77 @@ def _coverage(frac):
     return None if frac < 0.08 else "Isolated" if frac < 0.25 else "Scattered" if frac < 0.55 else "Numerous"
 
 
+# ---------------------------------------------------------------- wording with trends
+
+def _span(vals, step, maxw):
+    """lo, hi on a step grid around vals, at most maxw wide (centered on the mean if wider)."""
+    lo, hi = step * round(min(vals) / step), step * round(max(vals) / step)
+    if hi <= lo:
+        hi = lo + step
+    if hi - lo > maxw:
+        mid = sum(vals) / len(vals)
+        lo = step * round((mid - maxw / 2) / step)
+        hi = lo + maxw
+    return max(0, lo), hi
+
+
+def _kt(lo, hi):
+    return f"{hi} kt or less" if lo <= 0 else f"{lo}–{hi} kt"
+
+
+def _halves(xs):
+    k = max(1, len(xs) // 2)
+    return xs[:k], xs[k:] or xs[-1:]
+
+
+def wind_words(uv):
+    """'NW 20–30 kt, becoming N 10–20 kt late' style; ranges never wider than 10 kt."""
+    sp = [math.hypot(u, v) for u, v in uv]
+    def vdir(part):
+        uu, vv = np.mean([w[0] for w in part]), np.mean([w[1] for w in part])
+        return ("Light and variable" if math.hypot(uu, vv) < 2.5 else _dir(uu, vv)), math.degrees(math.atan2(-uu, -vv)) % 360
+    if max(sp) - min(sp) <= 10:
+        lo, hi = _span(sp, 5, 10)
+        d, _ = vdir(uv)
+        return "Light and variable" if (d.startswith("Light") and hi <= 5) else f"{d} {_kt(lo, hi)}"
+    a, b = _halves(uv)
+    sa, sb = [math.hypot(*w) for w in a], [math.hypot(*w) for w in b]
+    (da, ang_a), (db, ang_b) = vdir(a), vdir(b)
+    ra, rb = _span(sa, 5, 10), _span(sb, 5, 10)
+    turn = abs((ang_b - ang_a + 180) % 360 - 180) >= 45 and not (da.startswith("Light") or db.startswith("Light"))
+    if ra == rb and not turn:
+        return f"{da} {_kt(*ra)}"
+    if turn:
+        return f"{da} {_kt(*ra)}, becoming {db} {_kt(*rb)} late"
+    trend = "increasing" if np.mean(sb) > np.mean(sa) else "diminishing"
+    return f"{da} {_kt(*ra)} {trend} to {_kt(*rb)} late"
+
+
+def _ftr(lo, hi):
+    if hi <= 1:
+        return "1 ft or less"
+    lo = max(1, lo)
+    return f"~{hi} ft" if lo >= hi else f"{lo}–{hi} ft"
+
+
+def seas_words(hs):
+    """'1–3 ft building to 4–6 ft' style; a single range when the day holds within ~2 ft."""
+    def span(v):
+        lo, hi = math.floor(min(v)), math.ceil(max(v))
+        if hi - lo > 2:
+            m = round(sum(v) / len(v))
+            lo, hi = max(0, m - 1), max(1, m + 1)
+        return lo, hi
+    if max(hs) - min(hs) <= 2.0:
+        return _ftr(*span(hs))
+    a, b = _halves(hs)
+    ra, rb = span(a), span(b)
+    if ra == rb:
+        return _ftr(*ra)
+    trend = "building" if np.mean(b) > np.mean(a) else "subsiding"
+    return f"{_ftr(*ra)} {trend} to {_ftr(*rb)}"
+
+
 def day_row(trip, day, G, Wv, nd=None):
     """One table row for a local date, sampling every 3-hourly guidance time at the barge's position."""
     g_valid = [dt.datetime.strptime(str(G["run"]), "%Y%m%d%H").replace(tzinfo=dt.timezone.utc) + dt.timedelta(hours=int(h))
@@ -203,7 +274,7 @@ def day_row(trip, day, G, Wv, nd=None):
         tp = leg.get("temp_point") if leg["kind"] == "port" else None
         t = _interp(G, "t2", i, *(tp or (la, lo)))
         (temps_night if lt.hour < 10 else temps_day).append(t)
-        if 7 <= lt.hour <= 19:
+        if 7 <= lt.hour <= 22:
             winds.append((_interp(G, "u", i, la, lo), _interp(G, "v", i, la, lo)))
         rain = _area(G, "prate", i, la, lo, AREA_NM)
         cape = _area(G, "cape", i, la, lo, AREA_NM)
@@ -213,7 +284,7 @@ def day_row(trip, day, G, Wv, nd=None):
             storm = True
     if nd is not None:   # NWS NDFD wave height at the barge (or adjacent waters in port), every 3 h by day
         from .ndfd_seas import ndfd_at
-        for hh in range(7, 20, 3):
+        for hh in range(7, 23, 3):
             vt = dt.datetime(day.year, day.month, day.day, hh, tzinfo=ET)
             leg, (la, lo) = T.where(trip, vt)
             sp = leg.get("seas_point") if leg["kind"] == "port" else (la, lo)
@@ -260,18 +331,12 @@ def day_row(trip, day, G, Wv, nd=None):
     hi_t = max(allt) if allt else None
     temp = f"{lo_t:.0f}F / {hi_t:.0f}F" if lo_t is not None else "—"
     # wind
-    if winds:
-        sp = [math.hypot(u, v) for u, v in winds]
-        uu, vv = np.mean([w[0] for w in winds]), np.mean([w[1] for w in winds])
-        wind = ("Light and variable, " if math.hypot(uu, vv) < 2.5 else f"{_dir(uu, vv)} ") + _range(min(sp), max(sp), 5, "kt")
-        wind = wind.replace("Light and variable, 5 kt or less", "Light and variable")
-    else:
-        wind = "—"
+    wind = wind_words(winds) if winds else "—"
     # seas
     if leg["kind"] == "port" and not leg.get("seas_point"):
         sea = "In port (no seas)"
     elif seas:
-        sea = _ft(min(seas), max(seas))
+        sea = seas_words(seas)
         if leg["kind"] == "port":
             sea = "Adjacent waters: " + sea
     else:
