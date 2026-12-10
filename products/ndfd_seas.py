@@ -186,12 +186,14 @@ def render(nd, valid, wind, gfs_init):
     d = ImageDraw.Draw(canvas)
     # header line in the strip area (the slide shows it enlarged above the map)
     vt = valid
-    text = f"NDFD WAVE HEIGHT (FT)  VALID {vt:%a %m/%d/%y %HUTC}".upper()
-    sub = f"GFS {gfs_init:%HUTC %m/%d} 10-M WIND (KT)" if gfs_init else ""
-    f = font(int(19 * S), True)
+    text = f"NDFD WAVE HT (FT) + GFS 10M WIND (KT)  VALID {vt:%a %m/%d/%y %HUTC}".upper()
     sx0, sy0, sx1, sy1 = [c * S for c in STRIP]
-    tw = d.textlength(text + ("   " + sub if sub else ""), font=f)
-    d.text(((sx0 + sx1) / 2 - tw / 2, sy0 + 3 * S), text + ("   " + sub if sub else ""), fill="black", font=f)
+    size = int(21 * S)
+    while size > 10 and d.textlength(text, font=font(size, True)) > 0.97 * (sx1 - sx0):
+        size -= 1
+    f = font(size, True)
+    tw = d.textlength(text, font=f)
+    d.text(((sx0 + sx1) / 2 - tw / 2, (sy0 + sy1) / 2 - size * 0.62), text, fill="black", font=f)
     # color scale: discrete boxes with labels, like the MAG images
     lx0, ly0, lx1, ly1 = [c * S for c in SCALE]
     n = len(COLORS)
