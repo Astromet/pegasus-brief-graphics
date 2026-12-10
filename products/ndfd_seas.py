@@ -31,7 +31,7 @@ N_DAYS = 5
 # ---- MAG GOAM canvas geometry (1x px): x = 91 + (lon + 98) * 56.55; 30N at y=140, 22N at y=644
 S = 2                                     # render scale
 CW, CH = 1280 * S, 1024 * S
-MAP = (400, 96, 1280, 664)                # map area the slide shows (x0, y0, x1, y1)
+MAP = (400, 96, 1280, 600)                # map area the slide shows (x0, y0, x1, y1): 92.5W-77W, 22.7N-30.7N
 SCALE = (0, 480, 64, 1000)                # color scale area
 STRIP = (315, 75, 975, 104)               # header line (run, valid time)
 _m = lambda la: math.degrees(math.log(math.tan(math.pi / 4 + math.radians(la) / 2)))

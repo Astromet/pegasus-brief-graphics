@@ -18,7 +18,7 @@ The Seas slides' left maps are drawn here: NWS NDFD significant wave height (ft)
 forecast hours 012, 036, 060, 084 and 108, which are 18Z (1 PM EST) on today … today+4. Those
 addresses never change, so the template works even without this site. Each build switches the links in
 the published deck to the newest GFS-Wave run NCEP has posted (00Z, 06Z, 12Z or 18Z), still valid 18Z each day. Each map is cropped to
-92.5W-78W, 22N-30.7N (New Orleans to Port Canaveral); the color scale beside it and the strip above
+92.5W-78W, 22.7N-30.7N (New Orleans to Port Canaveral; south edge where NDFD data ends); the color scale beside it and the strip above
 it (model run and valid time) are crops of the same linked image. The 06Z run posts about 5 AM ET.
 
 The other slides also link straight to their sources (NHC outlooks, NWS radar, SSEC winds aloft,
