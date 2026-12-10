@@ -201,8 +201,11 @@ def _span(vals, step, maxw):
     return max(0, lo), hi
 
 
+NB = "\u2060–\u2060"   # en dash that never breaks a line (word joiners on both sides)
+
+
 def _kt(lo, hi):
-    return f"{hi} kt or less" if lo <= 0 else f"{lo}–{hi} kt"
+    return f"{hi}\u00a0kt or less" if lo <= 0 else f"{lo}{NB}{hi}\u00a0kt"
 
 
 def _halves(xs):
@@ -237,7 +240,7 @@ def _ftr(lo, hi):
     if hi <= 1:
         return "1 ft or less"
     lo = max(1, lo)
-    return f"~{hi} ft" if lo >= hi else f"{lo}–{hi} ft"
+    return f"~{hi}\u00a0ft" if lo >= hi else f"{lo}{NB}{hi}\u00a0ft"
 
 
 def seas_words(hs):
