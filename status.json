@@ -1,0 +1,22 @@
+{
+  "gfs_maps": {
+    "ok": true,
+    "updated": "2026-12-12 04:07Z",
+    "note": "GFS 11/12Z: 5 maps"
+  },
+  "deck": {
+    "ok": true,
+    "updated": "2026-12-12 04:08Z",
+    "note": "2-day charts (6 later chart slides left out); 16 pictures refreshed; titles 2 GFS + 2 seas; 3 date fields set; 0 past day(s) dropped from route table; wave links: GFS-Wave 11/18Z (2 links)"
+  },
+  "route_table": {
+    "ok": true,
+    "updated": "2026-12-12 04:08Z",
+    "note": "2 rows from GFS 12/00Z, GFS-Wave 12/00Z, seas from NDFD"
+  },
+  "ndfd_seas": {
+    "ok": true,
+    "updated": "2026-12-12 04:08Z",
+    "note": "4 NDFD wave maps with GFS 11/12Z winds; not available: wave_hgt_d1"
+  }
+}

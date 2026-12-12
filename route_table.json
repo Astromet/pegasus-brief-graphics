@@ -1,0 +1,37 @@
+{
+ "built": "2026-12-11T23:08-05:00",
+ "rows": [
+  {
+   "day": "Fri 11 Dec",
+   "date": "2026-12-11",
+   "location": "Arrive SSC late night; midday: Northern Gulf off Chandeleur Islands",
+   "temp": "56F / 57F",
+   "wind": "SE 5\u2060\u2013\u206010\u00a0kt",
+   "seas": "1\u2060\u2013\u20602\u00a0ft",
+   "wx": "None expected",
+   "max_seas": 1.96875,
+   "storm": false,
+   "where": "Northern Gulf off Chandeleur Islands"
+  },
+  {
+   "day": "Sat 12 Dec",
+   "date": "2026-12-12",
+   "location": "At SSC",
+   "temp": "49F / 64F",
+   "wind": "SE 5\u2060\u2013\u206015\u00a0kt",
+   "seas": "In port (no seas)",
+   "wx": "Scattered showers by day, numerous at night",
+   "max_seas": null,
+   "storm": false,
+   "where": "SSC"
+  }
+ ],
+ "key_points": [
+  "Today: SE 5\u2060\u2013\u206010\u00a0kt, seas 1\u2060\u2013\u20602\u00a0ft; no showers expected",
+  "Highest seas Fri 11 Dec: up to 2 ft (Northern Gulf off Chandeleur Islands)",
+  "No thunderstorms expected along the route",
+  "Arrive SSC late Friday night (approximate)"
+ ],
+ "gfs": "2026-12-12T00Z",
+ "wave": "NDFD"
+}
