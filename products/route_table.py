@@ -261,6 +261,9 @@ def seas_words(hs):
     return f"{_ftr(*ra)} {trend} to {_ftr(*rb)}"
 
 
+gap_fill = []   # days whose seas used GFS-Wave somewhere NDFD had no data
+
+
 def day_row(trip, day, G, Wv, nd=None):
     """One table row for a local date, sampling every 3-hourly guidance time at the barge's position."""
     g_valid = [dt.datetime.strptime(str(G["run"]), "%Y%m%d%H").replace(tzinfo=dt.timezone.utc) + dt.timedelta(hours=int(h))
@@ -293,9 +296,15 @@ def day_row(trip, day, G, Wv, nd=None):
             sp = leg.get("seas_point") if leg["kind"] == "port" else (la, lo)
             if sp:
                 h = ndfd_at(nd, vt, sp[0], sp[1])
+                if not np.isfinite(h) and w_valid:   # no NDFD here (offshore grids end ~day 4): GFS-Wave
+                    j = min(range(len(w_valid)), key=lambda i: abs((w_valid[i] - vt).total_seconds()))
+                    if abs((w_valid[j] - vt).total_seconds()) <= 1.6 * 3600:
+                        h = _interp(Wv, "hs", j, sp[0], sp[1], ocean=True)
+                        if np.isfinite(h):
+                            gap_fill.append(day)
                 if np.isfinite(h):
                     seas.append(h)
-        w_valid = []     # NDFD replaces GFS-Wave for the seas column
+        w_valid = []     # NDFD (GFS-Wave only where NDFD has no data) replaces GFS-Wave for the seas column
     for i, vt in enumerate(w_valid):
         lt = vt.astimezone(ET)
         if not (d0 <= lt < d0 + dt.timedelta(days=1)) or not (7 <= lt.hour <= 19):
@@ -448,7 +457,10 @@ def build(out):
         note_n = ", seas from NDFD"
     except Exception as e:  # noqa: BLE001
         note_n = f", NDFD failed ({type(e).__name__}): seas from GFS-Wave"
+    gap_fill.clear()
     rows = [day_row(trip, d, G, Wv, nd) for d in days]
+    if gap_fill:
+        note_n += f" (GFS-Wave where NDFD has no data: {', '.join(sorted({f'{d:%a}' for d in gap_fill}))})"
     result.update(rows=rows, key_points=key_points(trip, rows), gfs=f"{g_init:%Y-%m-%dT%HZ}",
                   wave=("NDFD" if nd is not None else (f"{w_init:%Y-%m-%dT%HZ}" if Wv else None)))
     (out / "route_table.json").write_text(json.dumps(result, indent=1))

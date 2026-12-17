@@ -138,9 +138,30 @@ def _gfs_wind(valids):
     return init, out
 
 
+def _gfs_wave(valids):
+    """GFS-Wave significant wave height (ft) at each valid time, over the seas map area, from the newest
+    run that has them all. Used only where NDFD has no data (NDFD's offshore grids stop around day 4)."""
+    from .route_table import WAVE, WAVE_IDX, _grib, _run
+    init = _run(WAVE_IDX, max(valids))
+    if init is None:
+        return None, {}
+    out = {}
+    for v in valids:
+        fff = int((v - init).total_seconds() // 3600)
+        try:
+            recs = _grib(WAVE.format(cc=init.hour, fff=fff, ymd=f"{init:%Y%m%d}", l=360 - 93.5, r=360 - 76.5,
+                                     toplat=32, bottomlat=21))
+            hs, la, lo = {r.shortName: r for r in recs}["swh"].data()
+            out[v] = (la, np.where(lo > 180, lo - 360, lo), np.ma.filled(hs.astype(float), np.nan) * 3.28084)
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(0.4)
+    return init, out
+
+
 # ------------------------------------------------------------------ drawing
 
-def render(nd, valid, wind, gfs_init):
+def render(nd, valid, wind, gfs_init, wave=None):
     import matplotlib
     matplotlib.use("Agg")
     import cartopy.crs as ccrs
@@ -150,6 +171,8 @@ def render(nd, valid, wind, gfs_init):
     from PIL import Image, ImageDraw
     from .common import font
 
+    plt.rcParams['hatch.color'] = '#333333'
+    plt.rcParams['hatch.linewidth'] = 1.0
     pc = ccrs.PlateCarree()
     x0, y0, x1, y1 = MAP
     w, h = (x1 - x0) * S, (y1 - y0) * S
@@ -162,6 +185,16 @@ def render(nd, valid, wind, gfs_init):
     norm = mcolors.BoundaryNorm(LEVELS, cmap.N)
     k = int(np.argmin(np.abs(nd["valid"] - valid.timestamp())))
     hs = np.ma.masked_invalid(nd["hs"][k].astype(np.float32))
+    filled = False
+    if wave is not None:   # GFS-Wave underneath, stippled, shows only where NDFD has no data
+        wla, wlo, whs = wave
+        if np.isfinite(whs).any():
+            ax.pcolormesh(wlo, wla, np.ma.masked_invalid(whs), cmap=cmap, norm=norm, transform=pc,
+                          shading="auto", zorder=0.5)
+            ax.contourf(wlo, wla, np.where(np.isfinite(whs), 1.0, np.nan), levels=[0.5, 1.5], colors="none",
+                        hatches=["..."], transform=pc, zorder=0.6)
+            counts = np.isfinite(nd["hs"]).reshape(len(nd["hs"]), -1).sum(1)
+            filled = bool(np.isfinite(nd["hs"][k]).sum() < 0.9 * counts.max())
     ax.pcolormesh(nd["lons"], nd["lats"], hs, cmap=cmap, norm=norm, transform=pc, shading="auto", zorder=1)
     ax.add_feature(cfeature.LAND.with_scale("50m"), facecolor="white", edgecolor="none", zorder=2)
     ax.add_feature(cfeature.COASTLINE.with_scale("50m"), edgecolor="black", linewidth=1.1, zorder=3)
@@ -191,6 +224,12 @@ def render(nd, valid, wind, gfs_init):
     # same block font, size and baseline as the header on the MAG period map beside it
     from . import magfont
     magfont.draw(d, text, (sx0 + sx1) / 2 - magfont.width(text, S) / 2, sy0 + 11 * S, scale=S)
+    if filled:   # say where the stippled area comes from, in the map's lower left corner
+        note = "STIPPLED: GFS-WAVE (NO NDFD DATA)"
+        nx, ny = x0 * S + 10 * S, y1 * S - 22 * S
+        d.rectangle([nx - 4 * S, ny - 4 * S, nx + magfont.width(note, S) + 2 * S, ny + 13 * S],
+                    fill="white", outline="black", width=S)
+        magfont.draw(d, note, nx, ny, scale=S)
     # color scale: discrete boxes with labels, like the MAG images
     lx0, ly0, lx1, ly1 = [c * S for c in SCALE]
     n = len(COLORS)
@@ -244,6 +283,10 @@ def build(out):
     (out / "wave_per_scale.png").write_bytes(period_scale())
     nd = load_ndfd(out)
     gfs_init, winds = _gfs_wind(valids)
+    try:
+        wave_init, waves = _gfs_wave(valids)
+    except Exception:  # noqa: BLE001
+        wave_init, waves = None, {}
     meta, made, missing = {}, 0, []
     for i, (day, v) in enumerate(zip(days, valids), start=1):
         key = f"wave_hgt_d{i}"
@@ -253,7 +296,7 @@ def build(out):
             missing.append(key)
             continue
         w = winds.get(v)
-        (out / f"{key}.png").write_bytes(render(nd, v, (w if w else None), gfs_init))
+        (out / f"{key}.png").write_bytes(render(nd, v, (w if w else None), gfs_init, waves.get(v)))
         meta[key] = {"valid": f"{day:%Y-%m-%d}", "ndfd": str(nd["stamp"]), "gfs": f"{gfs_init:%Y-%m-%dT%HZ}" if gfs_init else None}
         made += 1
     (out / "ndfd_seas.json").write_text(json.dumps(meta, indent=1))
