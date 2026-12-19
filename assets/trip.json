@@ -18,12 +18,12 @@
   },
   {
    "kind": "transit",
-   "track": "route_2026-12-19",
+   "track": "route_2026-12-19_gs2-11",
    "from": "SSC",
    "to": "Port Canaveral",
    "depart": "2026-12-18T22:00-05:00",
-   "arrive": "2026-12-23T19:15-05:00",
-   "_source": "12/7 GS2-11 route (Port Canaveral -> SSC) reversed, same leg timing. Re-timed 12/19: left SSC Fri night 12/18 (time assumed ~10 PM; river transit held at the river mouth), just south of Gulfport ~10 AM ET Sat 12/19 per latest report; all later checkpoints moved 18 h 45 min earlier. Track rounded to 0.1 deg.",
+   "arrive": "2026-12-23T07:15-05:00",
+   "_source": "GS2-11 route timing chart for this trip (trip to Port Canaveral, received 12/19): track traced from the chart's waypoints (georeferenced to the coastline) and rounded to 0.1 deg; checkpoints are the chart's noon and midnight markers (ET), noon Sat 12/19 to midnight Tue/Wed 12/23. Left SSC Fri night 12/18 (~10 PM assumed), held at the river mouth until 07:45 Sat; arrival Wed 07:15 ET at the last leg's pace. Original chart not kept in this public repo.",
    "path": [
     [
      30.2,
@@ -35,59 +35,59 @@
     ],
     [
      30.1,
-     -88.9
+     -89.0
     ],
     [
-     29.2,
-     -87.9
+     28.1,
+     -86.9
     ],
     [
-     27.5,
-     -86.1
+     25.7,
+     -84.6
     ],
     [
-     25.8,
-     -84.4
-    ],
-    [
-     24.5,
+     24.4,
      -83.2
     ],
     [
-     24.4,
-     -82.8
+     24.3,
+     -83.0
     ],
     [
-     24.4,
-     -81.7
+     24.2,
+     -82.0
     ],
     [
-     24.5,
+     24.3,
      -81.2
     ],
     [
      24.6,
-     -80.8
+     -80.4
     ],
     [
-     24.8,
-     -80.5
-    ],
-    [
-     25.0,
-     -80.2
-    ],
-    [
-     25.4,
-     -80.0
-    ],
-    [
-     26.0,
+     25.2,
      -79.9
     ],
     [
-     27.6,
-     -80.0
+     26.0,
+     -79.8
+    ],
+    [
+     26.6,
+     -79.8
+    ],
+    [
+     27.5,
+     -79.9
+    ],
+    [
+     28.0,
+     -80.1
+    ],
+    [
+     28.3,
+     -80.4
     ],
     [
      28.4,
@@ -100,32 +100,44 @@
      "along_nm": 0.0
     },
     {
-     "t": "2026-12-19T06:15-05:00",
+     "t": "2026-12-19T07:45-05:00",
      "along_nm": 0.0
     },
     {
-     "t": "2026-12-19T11:45-05:00",
-     "along_nm": 39.3
+     "t": "2026-12-19T12:00-05:00",
+     "along_nm": 50.2
     },
     {
-     "t": "2026-12-20T11:45-05:00",
-     "along_nm": 205.5
+     "t": "2026-12-20T00:00-05:00",
+     "along_nm": 192.0
     },
     {
-     "t": "2026-12-21T11:45-05:00",
-     "along_nm": 399.3
+     "t": "2026-12-20T12:00-05:00",
+     "along_nm": 311.9
     },
     {
-     "t": "2026-12-22T11:45-05:00",
-     "along_nm": 607.1
+     "t": "2026-12-21T00:00-05:00",
+     "along_nm": 439.9
     },
     {
-     "t": "2026-12-23T11:45-05:00",
-     "along_nm": 814.4
+     "t": "2026-12-21T12:00-05:00",
+     "along_nm": 564.7
     },
     {
-     "t": "2026-12-23T19:15-05:00",
-     "along_nm": 878.4
+     "t": "2026-12-22T00:00-05:00",
+     "along_nm": 672.6
+    },
+    {
+     "t": "2026-12-22T12:00-05:00",
+     "along_nm": 776.1
+    },
+    {
+     "t": "2026-12-23T00:00-05:00",
+     "along_nm": 855.9
+    },
+    {
+     "t": "2026-12-23T07:15-05:00",
+     "along_nm": 904.1
     }
    ]
   },
@@ -142,7 +154,7 @@
     28.4,
     -80.75
    ],
-   "start": "2026-12-23T19:15-05:00",
+   "start": "2026-12-23T07:15-05:00",
    "end": null
   }
  ]

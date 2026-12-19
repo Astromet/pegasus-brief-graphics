@@ -25,3 +25,17 @@ the blurred 12/7 chart (same track) with labels moved to the new evening positio
 Saturday 12/19. `assets/trip.json` keeps the same track and leg timing, moved 18 h 45 min earlier:
 arrival at Port Canaveral is now about Wednesday evening 12/23. The slide 2 labels were renamed to match
 (the markers did not move): Friday night, late Saturday/Sunday/Monday/Tuesday night, and Wednesday evening.
+
+## Trip of 12/19 (GS2-11 route timing chart, trip to Port Canaveral)
+
+New route chart received 12/19 with noon and midnight markers from noon Sat 12/19 to midnight Tue/Wed 12/23.
+The chart was georeferenced against the coastline (Mercator fit, ~96% land/water agreement), the waypoints
+were read off it, and each marker was projected onto the track. `assets/trip.json` now uses that track
+(rounded to 0.1 deg; south of the Keys and up the Gulf Stream side of the east coast) and those checkpoints.
+Before noon Sat it holds at the river mouth until 7:45 AM; arrival at Port Canaveral is about 7:15 AM ET
+Wednesday 12/23 at the last leg's pace (6.7 kt).
+
+Slide 2 uses `route_2026-12-19_band.png`: the chart with the track, waypoints, distance labels, other tracks
+and vessel icon removed, softened within 60 nm of the route, and the route drawn only as a translucent band
+about 60 nm either side (OPSEC). Labels give the day only (Depart SSC Friday night, Sunday, Monday, Tuesday,
+Arrive Port Canaveral Wednesday morning). The original chart is not kept in this public repo.
