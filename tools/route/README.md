@@ -37,5 +37,5 @@ Wednesday 12/23 at the last leg's pace (6.7 kt).
 
 Slide 2 uses `route_2026-12-19_band.png`: the chart with the track, waypoints, distance labels, other tracks
 and vessel icon removed, softened within 60 nm of the route, and the route drawn only as a translucent band
-about 60 nm either side (OPSEC). Labels give the day only (Depart SSC Friday night, Sunday, Monday, Tuesday,
+about 60 nm either side (OPSEC). The band and softening are on water only; land (the Florida peninsula etc.) is left clear. Labels give the day only (Depart SSC Friday night, Sunday, Monday, Tuesday,
 Arrive Port Canaveral Wednesday morning). The original chart is not kept in this public repo.
