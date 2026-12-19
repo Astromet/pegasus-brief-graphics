@@ -14,16 +14,16 @@
     -89.6
    ],
    "start": "2026-12-17T00:00-05:00",
-   "end": "2026-12-20T01:00-05:00"
+   "end": "2026-12-18T22:00-05:00"
   },
   {
    "kind": "transit",
-   "track": "route_2026-12-20",
+   "track": "route_2026-12-19",
    "from": "SSC",
    "to": "Port Canaveral",
-   "depart": "2026-12-20T01:00-05:00",
-   "arrive": "2026-12-24T14:00-05:00",
-   "_source": "12/7 GS2-11 route (Port Canaveral -> SSC) reversed, same leg timing; departure assumed about midnight Sat night 12/19 (1 AM ET Sun). Track rounded to 0.1 deg.",
+   "depart": "2026-12-18T22:00-05:00",
+   "arrive": "2026-12-23T19:15-05:00",
+   "_source": "12/7 GS2-11 route (Port Canaveral -> SSC) reversed, same leg timing. Re-timed 12/19: left SSC Fri night 12/18 (time assumed ~10 PM; river transit held at the river mouth), just south of Gulfport ~10 AM ET Sat 12/19 per latest report; all later checkpoints moved 18 h 45 min earlier. Track rounded to 0.1 deg.",
    "path": [
     [
      30.2,
@@ -96,31 +96,35 @@
    ],
    "checkpoints": [
     {
-     "t": "2026-12-20T01:00-05:00",
+     "t": "2026-12-18T22:00-05:00",
      "along_nm": 0.0
     },
     {
-     "t": "2026-12-20T06:30-05:00",
+     "t": "2026-12-19T06:15-05:00",
+     "along_nm": 0.0
+    },
+    {
+     "t": "2026-12-19T11:45-05:00",
      "along_nm": 39.3
     },
     {
-     "t": "2026-12-21T06:30-05:00",
+     "t": "2026-12-20T11:45-05:00",
      "along_nm": 205.5
     },
     {
-     "t": "2026-12-22T06:30-05:00",
+     "t": "2026-12-21T11:45-05:00",
      "along_nm": 399.3
     },
     {
-     "t": "2026-12-23T06:30-05:00",
+     "t": "2026-12-22T11:45-05:00",
      "along_nm": 607.1
     },
     {
-     "t": "2026-12-24T06:30-05:00",
+     "t": "2026-12-23T11:45-05:00",
      "along_nm": 814.4
     },
     {
-     "t": "2026-12-24T14:00-05:00",
+     "t": "2026-12-23T19:15-05:00",
      "along_nm": 878.4
     }
    ]
@@ -138,7 +142,7 @@
     28.4,
     -80.75
    ],
-   "start": "2026-12-24T14:00-05:00",
+   "start": "2026-12-23T19:15-05:00",
    "end": null
   }
  ]
