@@ -1,0 +1,73 @@
+{
+ "built": "2026-12-19T08:57-05:00",
+ "rows": [
+  {
+   "day": "Sat 19 Dec",
+   "date": "2026-12-19",
+   "location": "Mississippi Sound",
+   "temp": "38F / 59F",
+   "wind": "NNE 5\u2060\u2013\u206010\u00a0kt",
+   "seas": "1\u2060\u2013\u20603\u00a0ft",
+   "wx": "None expected",
+   "max_seas": 2.953125,
+   "storm": false,
+   "where": "Mississippi Sound"
+  },
+  {
+   "day": "Sun 20 Dec",
+   "date": "2026-12-20",
+   "location": "Central Gulf",
+   "temp": "61F / 68F",
+   "wind": "E 10\u2060\u2013\u206015\u00a0kt",
+   "seas": "2\u2060\u2013\u20603\u00a0ft",
+   "wx": "None expected",
+   "max_seas": 2.953125,
+   "storm": false,
+   "where": "Central Gulf"
+  },
+  {
+   "day": "Mon 21 Dec",
+   "date": "2026-12-21",
+   "location": "Southeast Gulf",
+   "temp": "69F / 77F",
+   "wind": "ESE 15\u2060\u2013\u206020\u00a0kt",
+   "seas": "2\u2060\u2013\u20603\u00a0ft",
+   "wx": "Isolated showers by day",
+   "max_seas": 2.953125,
+   "storm": false,
+   "where": "Southeast Gulf"
+  },
+  {
+   "day": "Tue 22 Dec",
+   "date": "2026-12-22",
+   "location": "Florida Straits near Marathon",
+   "temp": "76F / 78F",
+   "wind": "SE 10\u2060\u2013\u206015\u00a0kt",
+   "seas": "3\u2060\u2013\u20605\u00a0ft",
+   "wx": "Numerous showers by day, scattered at night",
+   "max_seas": 4.921875,
+   "storm": false,
+   "where": "Florida Straits near Marathon"
+  },
+  {
+   "day": "Wed 23 Dec",
+   "date": "2026-12-23",
+   "location": "Arrive Port Canaveral evening; midday: Atlantic off Fort Pierce",
+   "temp": "74F / 78F",
+   "wind": "S 5\u2060\u2013\u206010\u00a0kt increasing to 15\u2060\u2013\u206020\u00a0kt late",
+   "seas": "4\u2060\u2013\u20606\u00a0ft",
+   "wx": "Isolated showers",
+   "max_seas": 5.90625,
+   "storm": false,
+   "where": "Atlantic off Fort Pierce"
+  }
+ ],
+ "key_points": [
+  "Today: NNE 5\u2060\u2013\u206010\u00a0kt, seas 1\u2060\u2013\u20603\u00a0ft; no showers expected",
+  "Highest seas Wed 23 Dec: up to 6 ft (Atlantic off Fort Pierce)",
+  "No thunderstorms expected along the route",
+  "Arrive Port Canaveral Wednesday evening (approximate)"
+ ],
+ "gfs": "2026-12-19T06Z",
+ "wave": "NDFD"
+}

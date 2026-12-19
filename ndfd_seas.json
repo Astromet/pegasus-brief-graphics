@@ -1,0 +1,27 @@
+{
+ "wave_hgt_d1": {
+  "valid": "2026-12-19",
+  "ndfd": "Sat, 19 Dec 2026 13:48:08 GMT|Sat, 19 Dec 2026 11:34:36 GMT",
+  "gfs": "2026-12-19T06Z"
+ },
+ "wave_hgt_d2": {
+  "valid": "2026-12-20",
+  "ndfd": "Sat, 19 Dec 2026 13:48:08 GMT|Sat, 19 Dec 2026 11:34:36 GMT",
+  "gfs": "2026-12-19T06Z"
+ },
+ "wave_hgt_d3": {
+  "valid": "2026-12-21",
+  "ndfd": "Sat, 19 Dec 2026 13:48:08 GMT|Sat, 19 Dec 2026 11:34:36 GMT",
+  "gfs": "2026-12-19T06Z"
+ },
+ "wave_hgt_d4": {
+  "valid": "2026-12-22",
+  "ndfd": "Sat, 19 Dec 2026 13:48:08 GMT|Sat, 19 Dec 2026 11:34:36 GMT",
+  "gfs": "2026-12-19T06Z"
+ },
+ "wave_hgt_d5": {
+  "valid": "2026-12-23",
+  "ndfd": "Sat, 19 Dec 2026 13:48:08 GMT|Sat, 19 Dec 2026 11:34:36 GMT",
+  "gfs": "2026-12-19T06Z"
+ }
+}
