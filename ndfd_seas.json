@@ -1,0 +1,27 @@
+{
+ "wave_hgt_d1": {
+  "valid": "2027-01-02",
+  "ndfd": "Sat, 02 Jan 2027 18:48:12 GMT|Sat, 02 Jan 2027 17:34:48 GMT",
+  "gfs": "2027-01-02T12Z"
+ },
+ "wave_hgt_d2": {
+  "valid": "2027-01-03",
+  "ndfd": "Sat, 02 Jan 2027 18:48:12 GMT|Sat, 02 Jan 2027 17:34:48 GMT",
+  "gfs": "2027-01-02T12Z"
+ },
+ "wave_hgt_d3": {
+  "valid": "2027-01-04",
+  "ndfd": "Sat, 02 Jan 2027 18:48:12 GMT|Sat, 02 Jan 2027 17:34:48 GMT",
+  "gfs": "2027-01-02T12Z"
+ },
+ "wave_hgt_d4": {
+  "valid": "2027-01-05",
+  "ndfd": "Sat, 02 Jan 2027 18:48:12 GMT|Sat, 02 Jan 2027 17:34:48 GMT",
+  "gfs": "2027-01-02T12Z"
+ },
+ "wave_hgt_d5": {
+  "valid": "2027-01-06",
+  "ndfd": "Sat, 02 Jan 2027 18:48:12 GMT|Sat, 02 Jan 2027 17:34:48 GMT",
+  "gfs": "2027-01-02T12Z"
+ }
+}
